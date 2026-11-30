@@ -368,10 +368,11 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         config = "Method=0, OutputUnit=psi, Constant=5000, ConstantUnit=psi"
         output_log = self.rock_stress.min_horz_stress(config)
         self.assertIsInstance(output_log, wellcad.com.Log)
+        self.assertEqual(output_log.get_data(0), 5000)
         self.rock_stress.remove_log(output_log.name)
 
         # Try to compute the minimum horizontal stress using the poro-elastic method
-        config = "Method=1, OutputUnit=psi, VerticalPressure=OverburdenPressure, VerticalPressureUnit=psi, PorePressure=PP, PorePressureUnit=psi, YoungModulus=E_DYN, YoungModulusUnit=psi, PoissonRatio=POISSON_DYN, BiotCoefficient=Biot, StrainMin=0.00015, StrainMax=0.00005"
+        config = "Method=1, OutputUnit=psi, VerticalPressure=OverburdenPressure, VerticalPressureUnit=psi, PorePressure=PP, PorePressureUnit=psi, YoungModulus=E_DYN, YoungModulusUnit=psi, PoissonRatio=POISSON_DYN, BiotCoefficient=Biot, StrainMax=0.00015, StrainMin=0.00005"
         output_log = self.rock_stress.min_horz_stress(config)
         self.assertIsInstance(output_log, wellcad.com.Log)
         self.rock_stress.remove_log(output_log.name)

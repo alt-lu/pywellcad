@@ -4394,7 +4394,7 @@ class Borehole(DispatchWrapper):
              .. code-block:: ini
 
             [MinimumHorizontalStress]
-            ; method : one of : 0 (constant), 1 (poro-elastic); default = 0
+            ; Method : one of : 0 (constant), 1 (poro-elastic); default = 1
             ; OutputUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
             ; Constant : log or value
             ; ConstantUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
@@ -4406,8 +4406,8 @@ class Borehole(DispatchWrapper):
             ; YoungModulusUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
             ; PoissonRatio : log or value
             ; BiotCoefficient : log or value
-            ; StrainMin : value
             ; StrainMax : value
+            ; StrainMin : value
             ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
 
             Method = 1
@@ -4422,14 +4422,14 @@ class Borehole(DispatchWrapper):
             YoungModulusUnit = psi
             PoissonRatio = 0.3
             BiotCoefficient = 0.25
-            StrainMin = 0.00015
-            StrainMax = 0.00005
+            StrainMin = 0.00005
+            StrainMax = 0.00015
             TopDepth = 100
             BottomDepth = 135
 
         Returns
         -------
         Log
-            A log containing the minimum horizontal stress.
+            A log containing the minimum horizontal stress, or None if the process failed.
         """
         return Log(self._dispatch.HorzStressMin(config))
