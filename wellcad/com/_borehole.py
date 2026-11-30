@@ -4394,7 +4394,7 @@ class Borehole(DispatchWrapper):
              .. code-block:: ini
 
         [StaticYoungModulus]
-        ; method : one of : 0 (constant), 1 (Lacy, for sandstones), 2 (Lacy, for shales), 3 (Ranjbar and Karami, for carbonates), 4 (Christaras, for all rocks); default = 1
+        ; Method : one of : 0 (constant), 1 (Lacy, for sandstones), 2 (Lacy, for shales), 3 (Ranjbar and Karami, for carbonates), 4 (Christaras, for all rocks); default = 0
         ; OutputUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
         ; Constant : log or value
         ; ConstantUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
@@ -4411,7 +4411,7 @@ class Borehole(DispatchWrapper):
         Returns
         -------
         Log
-            A log containing the static Young modulus.
+            A log containing the static Young modulus, or None if the process failed.
         """
         return Log(self._dispatch.StaticYoungModulus(config))
 
@@ -4427,14 +4427,14 @@ class Borehole(DispatchWrapper):
              .. code-block:: ini
 
         [DynamicYoungModulus]
-        ; method : one of : 0 (constant), 1 (Shear modulus and Poisson, for all types of rocks), 2 (Raw Inputs), 3 (Horsud, for shales), 4 (Sabatakakis, for limestones), 5 (Sabatakakis, for sandstones), 6 (Edimann, for sandstones); default = 1
+        ; Method : one of : 0 (constant), 1 (Raw Inputs), 2 (Shear modulus and Poisson, for all types of rocks), 3 (Horsud, for shales), 4 (Sabatakakis, for limestones), 5 (Sabatakakis, for sandstones), 6 (Edimann, for sandstones); default = 1
         ; OutputUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
         ; Constant : log or value
         ; ConstantUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
         ; PSlowness : log or value
         ; PSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft
         ; Density : log or value
-        ; DensityUnit : one of : one of : g/cc, g/cm3, kg/m3, lb/ft3, lb/in3, lb/gal, kg/l
+        ; DensityUnit : one of : g/cc, g/cm3, kg/m3, lb/ft3, lb/in3, lb/gal, kg/l
         ; SSlowness : log or value
         ; SSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft
         ; ShearModulus : log or value
@@ -4442,6 +4442,7 @@ class Borehole(DispatchWrapper):
         ; PoissonRatio : log or value
         ; UCS : log or value
         ; UCSUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+        ; Porosity : log or value, as a fraction (Method 6);
 
         Method = 0
         OutputUnit = Mpsi
@@ -4458,10 +4459,11 @@ class Borehole(DispatchWrapper):
         PoissonRatio = 0.4
         UCS = 50
         UCSUnit = MPa
+        Porosity = 0.2
 
         Returns
         -------
         Log
-            A log containing the dynamic Young modulus.
+            A log containing the dynamic Young modulus, or None if the process failed.
         """
         return Log(self._dispatch.DynamicYoungModulus(config))
