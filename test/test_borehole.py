@@ -383,9 +383,10 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         self.rock_mechanics.remove_log(output_log.name)
 
         # Try to compute the bulk modulus using the elastic method
-        config = "Method=3, OutputUnit=GPa, YoungModulus=E_DYN, YoungModulusUnit=psi, PoissonRatio=POISSON_DYN"
+        config = "Method=3, OutputUnit=GPa, YoungModulus=9000, YoungModulusUnit=MPa, PoissonRatio=0.25"
         output_log = self.rock_mechanics.bulk_modulus(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.assertIsNotNone(output_log)
+        self.assertAlmostEqual(output_log.get_data(0), 6.0, places=3)
         self.rock_mechanics.remove_log(output_log.name)
 
 if __name__ == '__main__':

@@ -4394,15 +4394,15 @@ class Borehole(DispatchWrapper):
              .. code-block:: ini
 
             [BulkModulus]
-            ; method : one of : 0 (constant), 1 (Khair, for sandstone) 2 (Abbas, for sandstone), 3 (Elastic, for all rocks); default = 0
-            ; OutputUnit : one of GPa, MPa, Pa, bar, psi, atm, Mpsi, N/m2
-            ; ConstantOrLog : log name or value
-            ; ConstantUnit : one of GPa, MPa, Pa, bar, psi, atm, Mpsi, N/m2
-            ; Porosity : log name or constant (in fraction : 0-1)
+            ; Method : one of : 0 (constant), 1 (Khair, for sandstone), 2 (Abbas, for sandstone), 3 (Elastic, for all rocks); default = 0
+            ; OutputUnit : one of : GPa, MPa, Pa, bar, psi, atm, Mpsi, N/m2
+            ; ConstantOrLog : log name or value (Method 0); default = 0
+            ; ConstantUnit : one of : GPa, MPa, Pa, bar, psi, atm, Mpsi, N/m2
+            ; Porosity : log name or value, as a fraction 0-1 (Methods 1 and 2); default = 0.2
             ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
-            ; YoungModulus : log name or value
-            ; YoungModulusUnit : one of GPa, MPa, Pa, bar, psi, atm, Mpsi, N/m2
-            ; PoissonRatio : log name or value
+            ; YoungModulus : log name or value (Method 3); default = 100
+            ; YoungModulusUnit : one of : GPa, MPa, Pa, bar, psi, atm, Mpsi, N/m2
+            ; PoissonRatio : log name or value, no unit (Method 3); default = 0.25
 
             Method = 1
             OutputUnit = GPa
@@ -4418,6 +4418,6 @@ class Borehole(DispatchWrapper):
         Returns
         -------
         Log
-            A log containing the bulk modulus.
+            A log containing the bulk modulus, or None if the process failed.
         """
         return Log(self._dispatch.BulkModulus(config))
