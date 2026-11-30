@@ -364,35 +364,20 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         linked_linked_log.name = "Litho"
 
     def test_biot(self):
-        # Try to compute the biot coefficient ratio using the constant method
-        config = "Method=0, ConstantOrLog=0.2"
-        output_log = self.rock_mechanics.biot(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
-
-        # Try to compute the biot coefficient ratio using the Zimmerman method
-        config = "Method=1, SSlowness=DTSM, SSlownessUnit=us/ft, Porosity=0.3, FluidDensityUnit=g/cc, FluidDensity=1, MatrixSSlownessUnit=m/s, MatrixSSlowness=2000, MatrixDensityUnit=g/cc, MatrixDensity=2.7"
-        output_log = self.rock_mechanics.biot(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
-
-        # Try to compute the biot coefficient ratio using the Krief method
-        config = "Method=3, Porosity=0.3"
-        output_log = self.rock_mechanics.biot(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
-
-        # Try to compute the biot coefficient ratio using the Jizba method
-        config = "Method=4, Porosity=0.3"
-        output_log = self.rock_mechanics.biot(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
-
-        # Try to compute the biot coefficient ratio using the Lee method
-        config = "Method=5, Porosity=0.3"
-        output_log = self.rock_mechanics.biot(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
+        configs = [
+            "Method=0, ConstantOrLog=0.2",                                                                  # constant
+            "Method=1, SSlowness=DTSM, SSlownessUnit=us/ft, Porosity=0.3, FluidDensity=1, FluidDensityUnit=g/cc, "
+            "MatrixSSlowness=2000, MatrixSSlownessUnit=m/s, MatrixDensity=2.7, MatrixDensityUnit=g/cc",     # Zimmerman
+            "Method=3, Porosity=0.3",                                                                       # Jizba
+            "Method=4, Porosity=0.3",                                                                       # Krief
+            "Method=5, Porosity=0.3",                                                                       # Lee
+        ]
+        for config in configs:
+            with self.subTest(config=config):
+                output_log = self.rock_mechanics.biot(config)
+                self.assertIsNotNone(output_log)
+                self.assertIsInstance(output_log, wellcad.com.Log)
+                self.rock_mechanics.remove_log(output_log.name)
 
 if __name__ == '__main__':
     unittest.main()
