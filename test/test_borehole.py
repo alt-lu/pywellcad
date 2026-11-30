@@ -364,29 +364,24 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         linked_linked_log.name = "Litho"
 
     def test_friction_angle(self):
-        # Try to compute the friction angle using the constant method
-        config = "Method=0, ConstantOrLog=20"
-        output_log = self.rock_mechanics.friction_angle(config)
+        # constant method: note the key is ConstantOrLog for this process
+        output_log = self.rock_mechanics.friction_angle("Method=0, ConstantOrLog=20")
+        self.assertIsNotNone(output_log)
         self.assertIsInstance(output_log, wellcad.com.Log)
+        self.assertAlmostEqual(output_log.get_data(0), 20.0, places=3)
         self.rock_mechanics.remove_log(output_log.name)
 
-        # Try to compute the friction angle using the Weingarten and Parkins method
-        config = "Method=1, Porosity=0.3"
-        output_log = self.rock_mechanics.friction_angle(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
-
-        # Try to compute the friction angle using the Ameen method
-        config = "Method=2, Porosity=0.3"
-        output_log = self.rock_mechanics.friction_angle(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
-
-        # Try to compute the friction angle using the Lal method
-        config = "Method=3, PSlowness=DTCO, PSlownessUnit=us/ft"
-        output_log = self.rock_mechanics.friction_angle(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
+        configs = [
+            "Method=1, Porosity=0.3",                         # Weingarten and Perkins
+            "Method=2, Porosity=0.3",                         # Ameen
+            "Method=3, PSlowness=DTCO, PSlownessUnit=us/ft",  # Lal
+        ]
+        for config in configs:
+            with self.subTest(config=config):
+                output_log = self.rock_mechanics.friction_angle(config)
+                self.assertIsNotNone(output_log)
+                self.assertIsInstance(output_log, wellcad.com.Log)
+                self.rock_mechanics.remove_log(output_log.name)
 
 if __name__ == '__main__':
     unittest.main()
