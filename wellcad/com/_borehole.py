@@ -4394,17 +4394,17 @@ class Borehole(DispatchWrapper):
              .. code-block:: ini
 
             [ShearModulus]
-            ; method : one of : 0 (constant), 1 (Khair, for sandstones), 2 (Horsud, for shales), 3 (Elastic, for all rocks); default = 0
-            ; OutputUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
-            ; Constant : log or value
-            ; ConstantUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
-            ; Porosity : log or value
-            ; PSlowness : log or value
-            ; PSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft
-            ; YoungModulus : log or value
-            ; YoungModulusUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
-            ; PoissonRatio : log or value
-            ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
+            ; Method : one of : 0 (constant), 1 (Khair, for sandstones), 2 (Horsud, for shales), 3 (Elastic, for all rocks); default = 0
+            ; OutputUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2; default = GPa
+            ; Constant : log or value (Method 0)
+            ; ConstantUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2; default = GPa
+            ; Porosity : log or value, as a fraction (Method 1); default = 0.2
+            ; PSlowness : log or value (Method 2); default = 300
+            ; PSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft; default = us/ft
+            ; YoungModulus : log or value (Method 3); default = 100
+            ; YoungModulusUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2; default = GPa
+            ; PoissonRatio : log or value, no unit (Method 3); default = 0.25
+            ; TopDepth and BottomDepth: depth range. If equal, the full depth range is considered
 
             Method = 1
             OutputUnit = MPa
@@ -4422,6 +4422,6 @@ class Borehole(DispatchWrapper):
         Returns
         -------
         Log
-            A log containing the shear modulus.
+            A log containing the shear modulus, or None if the process failed.
         """
         return Log(self._dispatch.ShearModulus(config))

@@ -384,7 +384,6 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
 
         # Try to compute the shear modulus using the elastic method
         config = "Method=3, OutputUnit=GPa, YoungModulus=E_DYN, YoungModulusUnit=psi, PoissonRatio=0.3"
-        # this method may not work correctly for now due to an error in the WellCAD code, the key corresponding to the young modulus unit being named "HydrostaticPressureUnit"
         output_log = self.rock_mechanics.shear_modulus(config)
         self.assertIsInstance(output_log, wellcad.com.Log)
         self.rock_mechanics.remove_log(output_log.name)
