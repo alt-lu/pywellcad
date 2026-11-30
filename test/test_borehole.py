@@ -365,7 +365,7 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
 
     def test_comp_wave_velocity(self):
         # Try to compute the compressional wave velocity using the constant method
-        config = "Method=0, OutputUnit=m/s, ConstantOrLog=1700"
+        config = "Method=0, OutputUnit=m/s, ConstantOrLog=1700, ConstantUnit=m/s"
         output_log = self.rock_mechanics.comp_wave_velocity(config)
         self.assertIsInstance(output_log, wellcad.com.Log)
         self.rock_mechanics.remove_log(output_log.name)
