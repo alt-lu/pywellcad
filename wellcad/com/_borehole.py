@@ -4394,7 +4394,7 @@ class Borehole(DispatchWrapper):
              .. code-block:: ini
 
             [Density]
-            ; method : one of : 0 (constant), 1 (Gardner), 2 (Extrapolation); default = 0
+            ; Method : one of : 0 (constant), 1 (Gardner), 2 (Extrapolation); default = 0
             ; OutputUnit : one of : g/cc, g/cm3, kg/m3, lb/ft3, lb/in3, lb/gal, kg/l
             ; Constant : log or value
             ; ConstantUnit : one of : g/cc, g/cm3, kg/m3, lb/ft3, lb/in3, lb/gal, kg/l
@@ -4403,8 +4403,8 @@ class Borehole(DispatchWrapper):
             ; VelocityFactor : value
             ; VelocityExponent : value
             ; ExtrapolationMethod : one of : Linear, Polynomial
-            ; DensityAtTop : value
-            ; BackwardDepth : value
+            ; DensityAtTop : value (for the polynomial method)
+            ; BackwardDepth : value (for the polynomial method)
             ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
 
             Method = 1
@@ -4424,6 +4424,6 @@ class Borehole(DispatchWrapper):
         Returns
         -------
         Log
-            A log containing the density.
+            A log containing the density, or None if the process failed.
         """
         return Log(self._dispatch.DensityEx(config))
