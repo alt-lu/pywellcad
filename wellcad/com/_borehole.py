@@ -4394,12 +4394,14 @@ class Borehole(DispatchWrapper):
              .. code-block:: ini
 
                 [DynamicPoissonRatio]
-                ; method : one of : 0 (constant), 1 (Slowness, for all rocks), 2 (Abbas, for shales), 3 (Khandelwal, for all rocks), 4 (Edimann, for sandstones), 5 (Yale and Jamieson, for carbonates); default = 1
-                ; PSlownessUnit : one of us/ft, us/m, ft/us, m/s
-                ; SSlownessUnit : one of us/ft, us/m, ft/us, m/s
-                ; PSlowness : log name or value
-                ; SSlowness : log name or value
-                ; Porosity :log name or value
+                ; Method : one of : 0 (constant), 1 (slowness, for all rocks), 2 (Abbas, for shales), 3 (Khandelwal, for all rocks), 4 (Edimann, for sandstones), 5 (Yale and Jamieson, for carbonates); default = 1
+                ; Constant : log name or value, no unit (Method 0)
+                ; PSlowness : log name or value (Methods 1 to 3); default = 300
+                ; PSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft; default = us/ft
+                ; SSlowness : log name or value (Method 1); default = 500
+                ; SSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft; default = us/ft
+                ; Porosity : log name or value, as a fraction (Methods 4 and 5); default = 0.2
+                ; TopDepth and BottomDepth: depth range. If equal, the full depth range is considered
 
                 Method = 1
                 Constant = 0.2
@@ -4412,6 +4414,6 @@ class Borehole(DispatchWrapper):
         Returns
         -------
         Log
-            A log containing the dynamic poisson ratio.
+            A log containing the dynamic poisson ratio, or None if the process failed.
         """
         return Log(self._dispatch.DynamicPoissonRatio(config))

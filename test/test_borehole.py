@@ -372,35 +372,30 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
 
         # Try to compute the dynamic poisson ratio using the classic slowness method
         config = "Method=1, PSlowness=DTCO, PSlownessUnit=us/ft, SSlowness=DTSM, SSlownessUnit=us/ft"
-        self.assertIsInstance(self.rock_mechanics.dynamic_poisson_ratio(config), wellcad.com.Log)
         output_log = self.rock_mechanics.dynamic_poisson_ratio(config)
         self.assertIsInstance(output_log, wellcad.com.Log)
         self.rock_mechanics.remove_log(output_log.name)
 
         # Try to compute the dynamic poisson ratio using the Abbas method
         config = "Method=2, PSlowness=DTCO, PSlownessUnit=us/ft"
-        self.assertIsInstance(self.rock_mechanics.dynamic_poisson_ratio(config), wellcad.com.Log)
         output_log = self.rock_mechanics.dynamic_poisson_ratio(config)
         self.assertIsInstance(output_log, wellcad.com.Log)
         self.rock_mechanics.remove_log(output_log.name)
 
         # Try to compute the dynamic poisson ratio using the Khandelwal method
         config = "Method=3, PSlowness=DTCO, PSlownessUnit=us/ft"
-        self.assertIsInstance(self.rock_mechanics.dynamic_poisson_ratio(config), wellcad.com.Log)
         output_log = self.rock_mechanics.dynamic_poisson_ratio(config)
         self.assertIsInstance(output_log, wellcad.com.Log)
         self.rock_mechanics.remove_log(output_log.name)
 
         # Try to compute the dynamic poisson ratio using the Edimann method
         config = "Method=4, Porosity=0.3"
-        self.assertIsInstance(self.rock_mechanics.dynamic_poisson_ratio(config), wellcad.com.Log)
         output_log = self.rock_mechanics.dynamic_poisson_ratio(config)
         self.assertIsInstance(output_log, wellcad.com.Log)
         self.rock_mechanics.remove_log(output_log.name)
 
         # Try to compute the dynamic poisson ratio using the Yale and Jamieson method
         config = "Method=5, Porosity=0.3"
-        self.assertIsInstance(self.rock_mechanics.dynamic_poisson_ratio(config), wellcad.com.Log)
         output_log = self.rock_mechanics.dynamic_poisson_ratio(config)
         self.assertIsInstance(output_log, wellcad.com.Log)
         self.rock_mechanics.remove_log(output_log.name)
