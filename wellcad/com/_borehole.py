@@ -4384,6 +4384,7 @@ class Borehole(DispatchWrapper):
 
     def shear_wave_velocity_ex(self, config=None):
         """Computes the shear wave velocity using the method and parameters specified in the configuration file.
+        This is the geomechanics workspace process. For shear wave velocity picked from full waveform sonic data, use shear_wave_velocity().
 
         Parameters
         ----------
@@ -4394,19 +4395,19 @@ class Borehole(DispatchWrapper):
              .. code-block:: ini
 
             [ShearWaveVelocity]
-            ; method : one of : 0 (constant), 1 (Greenberg and Castagna, for sandstones), 2 (Brocher, for all types of rocks), 3 (Greenberg and Castagna, for shales); default = 0
-            ; OutputUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft
-            ; Constant : log or value
-            ; ConstantUnit : one of m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft
+            ; Method : one of : 0 (constant), 1 (Greenberg and Castagna, for sandstones), 2 (Brocher, for all types of rocks), 3 (Greenberg and Castagna, for shales); default = 0
+            ; OutputUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft, default : m/s
+            ; Constant : log or value (only for method 0)
+            ; ConstantUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft, default : m/s (only for method 0)
             ; PSlowness : log or value
-            ; PSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft
+            ; PSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft, default : m/s
             ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
 
             Method = 1
             OutputUnit = m/s
             Constant = 2000
             ConstantUnit = m/s
-            PSlowness = P Slowness
+            PSlowness = DTCO
             PSlownessUnit = m/s
             TopDepth = 100
             BottomDepth = 135
@@ -4414,6 +4415,6 @@ class Borehole(DispatchWrapper):
         Returns
         -------
         Log
-            A log containing the shear wave velocity.
+            A log containing the shear wave velocity, or None if the process failed.
         """
         return Log(self._dispatch.ShearWaveVelocityEx(config))
