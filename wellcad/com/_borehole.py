@@ -4394,13 +4394,13 @@ class Borehole(DispatchWrapper):
              .. code-block:: ini
 
             [HydrostaticPressure]
-            ; method : one of : 0 (constant), 1 (fluid); default = 0
+            ; Method : one of : 0 (constant), 1 (fluid); default = 1
             ; OutputUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
-            ; Constant : log or value
+            ; Constant : log or value (used when Method = 0)
             ; ConstantUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
-            ; Density : log or value
+            ; Density : log or value (used when Method = 1); default = 1.0
             ; DensityUnit : one of : g/cc, g/cm3, kg/m3, lb/ft3, lb/in3, lb/gal, kg/l
-            ; TVD : log or value
+            ; TVD : log; if not specified, the measured depth is used
             ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
 
             Method = 1
@@ -4416,6 +4416,6 @@ class Borehole(DispatchWrapper):
         Returns
         -------
         Log
-            A log containing the hydrostatic pressure.
+            A log containing the hydrostatic pressure, or None if the process failed.
         """
         return Log(self._dispatch.HydrostaticPressure(config))

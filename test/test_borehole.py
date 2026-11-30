@@ -373,6 +373,7 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         config = "Method=1, OutputUnit=psi, Density=1.1, DensityUnit=g/cc"
         output_log = self.rock_stress.hydrostatic_pressure(config)
         self.assertIsInstance(output_log, wellcad.com.Log)
+        self.assertGreater(output_log.get_data_at_depth(output_log.top_depth + 1), output_log.get_data_at_depth(output_log.top_depth))
         self.rock_stress.remove_log(output_log.name)
 
 if __name__ == '__main__':
