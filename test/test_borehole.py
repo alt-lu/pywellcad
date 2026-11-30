@@ -364,125 +364,28 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         linked_linked_log.name = "Litho"
 
     def test_UCS(self):
-        # Try to compute the shear modulus using the constant method
-        config = "Method=0, OutputUnit=psi, Constant=10000, ConstantUnit= psi"
-        output_log = self.rock_mechanics.UCS(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
+        p = "PSlowness=DTCO, PSlownessUnit=us/ft"
+        e = "DynamicYoungModulus=E_DYN, DynamicYoungModulusUnit=Mpsi"
+        phi = "Porosity=0.3"
+        rho = "Density=RHOB, DensityUnit=g/cc"
+        inputs = {
+            0: "Constant=10000, ConstantUnit=psi",  # constant
+            1: p, 2: e, 3: p, 4: e, 5: p,  # McNally, Bradford, Militzer, Plumb, Golubev
+            6: p, 7: e, 8: p,  # Chang (1) shales, Horsud, Nygaard-Hareland shales
+            9: phi, 10: phi,  # Edimann, Vernik
+            11: p, 12: p, 13: e, 14: p, 15: p,
+            # Freyburg, Chang (2) shales, Chang (1)/(2) sandstones, Nygaard-Hareland sandstones
+            16: f"{p}, {rho}", 17: p,  # Chang (3) sandstones, Lal
+            18: f"{p}, {rho}", 19: p,  # Moos, Horsud (2)
+        }
 
-        # Try to compute the shear modulus using the McNally method
-        config = "Method=1, OutputUnit=psi, PSlowness=DTCO, PSlownessUnit=us/ft"
-        output_log = self.rock_mechanics.UCS(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
-
-        # Try to compute the shear modulus using the Bradford method
-        config = "Method=2, OutputUnit=psi, DynamicYoungModulus=E_DYN, DynamicYoungModulusUnit=Mpsi"
-        output_log = self.rock_mechanics.UCS(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
-
-        # Try to compute the shear modulus using the Militzer method
-        config = "Method=3, OutputUnit=psi, PSlowness=DTCO, PSlownessUnit=us/ft"
-        output_log = self.rock_mechanics.UCS(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
-
-        # Try to compute the shear modulus using the Plumb method
-        config = "Method=4, OutputUnit=psi, DynamicYoungModulus=E_DYN, DynamicYoungModulusUnit=Mpsi"
-        output_log = self.rock_mechanics.UCS(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
-
-        # Try to compute the shear modulus using the Golubev method
-        config = "Method=5, OutputUnit=psi, PSlowness=DTCO, PSlownessUnit=us/ft"
-        output_log = self.rock_mechanics.UCS(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
-
-        # Try to compute the shear modulus using the first Chang method for shales
-        config = "Method=6, OutputUnit=psi, PSlowness=DTCO, PSlownessUnit=us/ft"
-        output_log = self.rock_mechanics.UCS(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
-
-        # Try to compute the shear modulus using the first Horsud method for shales
-        config = "Method=7, OutputUnit=psi, DynamicYoungModulus=E_DYN, DynamicYoungModulusUnit=Mpsi"
-        output_log = self.rock_mechanics.UCS(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
-
-        # Try to compute the shear modulus using the Nygaard and Hareland method for shales
-        config = "Method=8, OutputUnit=psi, PSlowness=DTCO, PSlownessUnit=us/ft"
-        output_log = self.rock_mechanics.UCS(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
-
-        # Try to compute the shear modulus using the Edimann method
-        config = "Method=9, OutputUnit=psi, Porosity=0.3"
-        output_log = self.rock_mechanics.UCS(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
-
-        # Try to compute the shear modulus using the Vernik method
-        config = "Method=10, OutputUnit=psi, Porosity=0.3"
-        output_log = self.rock_mechanics.UCS(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
-
-        # Try to compute the shear modulus using the Freyburg method
-        config = "Method=11, OutputUnit=psi, PSlowness=DTCO, PSlownessUnit=us/ft"
-        output_log = self.rock_mechanics.UCS(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
-
-        # Try to compute the shear modulus using the second Chang method for shales
-        config = "Method=12, OutputUnit=psi, PSlowness=DTCO, PSlownessUnit=us/ft"
-        output_log = self.rock_mechanics.UCS(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
-
-        # Try to compute the shear modulus using the first Chang method for sandstones
-        config = "Method=13, OutputUnit=psi, DynamicYoungModulus=E_DYN, DynamicYoungModulusUnit=Mpsi"
-        output_log = self.rock_mechanics.UCS(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
-
-        # Try to compute the shear modulus using the second Chang method for sandstone
-        config = "Method=14, OutputUnit=psi, PSlowness=DTCO, PSlownessUnit=us/ft"
-        output_log = self.rock_mechanics.UCS(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
-
-        # Try to compute the shear modulus using the Nygaard and Hareland method for sandstone
-        config = "Method=15, OutputUnit=psi, PSlowness=DTCO, PSlownessUnit=us/ft"
-        output_log = self.rock_mechanics.UCS(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
-
-        # Try to compute the shear modulus using the third Chang method for sandstone
-        config = "Method=16, OutputUnit=psi, PSlowness=DTCO, PSlownessUnit=us/ft, Density=RHOB, DensityUnit=g/cc"
-        output_log = self.rock_mechanics.UCS(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
-
-        # Try to compute the shear modulus using the Lal method
-        config = "Method=17, OutputUnit=psi, PSlowness=DTCO, PSlownessUnit=us/ft"
-        output_log = self.rock_mechanics.UCS(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
-
-        # Try to compute the shear modulus using the Moos method
-        config = "Method=18, OutputUnit=psi, PSlowness=DTCO, PSlownessUnit=us/ft, Density=RHOB, DensityUnit=g/cc"
-        output_log = self.rock_mechanics.UCS(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
-
-        # Try to compute the shear modulus using the second Horsud method for shales
-        config = "Method=19, OutputUnit=psi, Constant=10000, ConstantUnit= psi, Porosity=0.3, PSlowness=DTCO, PSlownessUnit=us/ft, DynamicYoungModulus=E_DYN, DynamicYoungModulusUnit=Mpsi, Density=RHOB, DensityUnit=g/cc"
-        output_log = self.rock_mechanics.UCS(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_mechanics.remove_log(output_log.name)
+        # Try compute the UCS with every method and verify the output
+        for method, params in inputs.items():
+            with self.subTest(method=method):
+                output_log = self.rock_mechanics.UCS(f"Method={method}, OutputUnit=psi, {params}")
+                self.assertIsNotNone(output_log)
+                self.assertIsInstance(output_log, wellcad.com.Log)
+                self.rock_mechanics.remove_log(output_log.name)
 
 if __name__ == '__main__':
     unittest.main()

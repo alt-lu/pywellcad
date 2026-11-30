@@ -4394,22 +4394,25 @@ class Borehole(DispatchWrapper):
              .. code-block:: ini
 
             [UCS]
-            ; method : one of : 0 (constant), 1 (McNally, for sandstones), 2 (Bradford, for sandstones), 3 (Militzer, for limestones and dolomites),
-            4 (Plumb, for sandstones), 5 (Golubev, for carbonates), 6 (Chang (1), for shales), 7 (Horsud, for shales), 8 (Nygaard and Hareland, for shales),
-            9 (Edimann, for sandstones), 10 (Vernik, for sandstones), 11 (Freyburg, for sandstones), 12 (Chang (2), for shales), 13 (Chang (1), for sandstones),
-            14 (Chang (2), for sandstones), 15 (Nygaard and Hareland, for sandstones), 16 (Chang (3), for sandstones), 17 (Lal, for shales),
-            18 (Moos, for sandstones), 19 (Horsud (2), for shales); default = 0
-            ; OutputUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
-            ; Constant : log or value
-            ; ConstantUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
-            ; Porosity : log or value
-            ; PSlowness : log or value
-            ; PSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft
-            ; DynamicYoungModulus : log or value
-            ; DynamicYoungModulusUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
-            ; Density = log or value
-            ; DensityUnit = one of : g/cc, g/cm3, kg/m3, lb/ft3, lb/in3, lb/gal, kg/l
-            ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
+                ; Method : one of :
+                ;   0 (constant), 1 (McNally, for sandstones), 2 (Bradford, for sandstones),
+                ;   3 (Militzer, for limestones and dolomites), 4 (Plumb, for sandstones), 5 (Golubev, for carbonates),
+                ;   6 (Chang (1), for shales), 7 (Horsud, for shales), 8 (Nygaard and Hareland, for shales),
+                ;   9 (Edimann, for sandstones), 10 (Vernik, for sandstones), 11 (Freyburg, for sandstones),
+                ;   12 (Chang (2), for shales), 13 (Chang (1), for sandstones), 14 (Chang (2), for sandstones),
+                ;   15 (Nygaard and Hareland, for sandstones), 16 (Chang (3), for sandstones), 17 (Lal, for shales),
+                ;   18 (Moos, for sandstones), 19 (Horsud (2), for shales); default = 0
+                ; OutputUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2; default = MPa
+                ; Constant : log or value (Method 0)
+                ; ConstantUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2; default = MPa
+                ; PSlowness : log or value (Methods 1, 3, 5, 6, 8, 11, 12, 14 to 19); default = 300
+                ; PSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft; default = us/ft
+                ; DynamicYoungModulus : log or value (Methods 2, 4, 7, 13); default = 40
+                ; DynamicYoungModulusUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2; default = MPa
+                ; Porosity : log or value, as a fraction (Methods 9, 10); default = 0.2
+                ; Density : log or value (Methods 16, 18); default = 2
+                ; DensityUnit : one of : g/cc, g/cm3, kg/m3, lb/ft3, lb/in3, lb/gal, kg/l; default = g/cc
+                ; TopDepth and BottomDepth: depth range. If equal, the full depth range is considered
 
             Method = 1
             OutputUnit = MPa
@@ -4428,6 +4431,6 @@ class Borehole(DispatchWrapper):
         Returns
         -------
         Log
-            A log containing the uniaxial compressive strength.
+            A log containing the uniaxial compressive strength, or None if the process failed.
         """
         return Log(self._dispatch.UCS(config))
