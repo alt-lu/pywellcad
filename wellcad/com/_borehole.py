@@ -4394,19 +4394,19 @@ class Borehole(DispatchWrapper):
              .. code-block:: ini
 
             [TensileStrength]
-            ; method : one of : 0 (constant), 1 (Khandelwal, for all types of rocks), 2 (Singh, for all types of rocks), 3 (Li, for granites), 4 (Zheng, for sedimentary rocks); default = 0
-            ; OutputUnit : one of : psi, MPa, Mpsi, GPa; default : psi
+            ; Method : one of : 0 (constant), 1 (Khandelwal, for all types of rocks), 2 (Singh, for all types of rocks), 3 (Li, for granites), 4 (Zheng, for sedimentary rocks); default = 0
+            ; OutputUnit : one of : psi, MPa, Mpsi, GPa; default : MPa
             ; Constant : log or value
-            ; ConstantUnit : one of : psi, MPa, Mpsi, GPa; default : psi
+            ; ConstantUnit : one of : psi, MPa, Mpsi, GPa; default : MPa
             ; PSlowness : log or value
-            ; PSlownessUnit : one of us/ft, us/m, ft/us, m/s
+            ; PSlownessUnit : one of : us/ft, us/m, ft/us, m/s, default : m/s
             ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
 
             Method = 1
             OutputUnit = psi
             Constant = 100
             ConstantUnit = psi
-            PSlowness = P Slowness
+            PSlowness = DTCO
             PSlownessUnit = us/ft
             TopDepth = 100
             BottomDepth = 135
@@ -4414,6 +4414,6 @@ class Borehole(DispatchWrapper):
         Returns
         -------
         Log
-            A log containing the tensile strength.
+            A log containing the tensile strength, or None if the process failed.
         """
         return Log(self._dispatch.TensileStrength(config))

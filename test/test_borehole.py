@@ -364,31 +364,31 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         linked_linked_log.name = "Litho"
 
     def test_tensile_strength(self):
-        # Try to compute the tensile strength ratio using the constant method
+        # Try to compute the tensile strength using the constant method
         config = "Method=0, OutputUnit=psi, Constant=100, ConstantUnit=psi"
         output_log = self.rock_mechanics.tensile_strength(config)
         self.assertIsInstance(output_log, wellcad.com.Log)
         self.rock_mechanics.remove_log(output_log.name)
 
-        # Try to compute the tensile strength ratio using the Khandelwal method
+        # Try to compute the tensile strength using the Khandelwal method
         config = "Method=1, OutputUnit=psi, PSlowness=DTCO, PSlownessUnit=us/ft"
         output_log = self.rock_mechanics.tensile_strength(config)
         self.assertIsInstance(output_log, wellcad.com.Log)
         self.rock_mechanics.remove_log(output_log.name)
 
-        # Try to compute the tensile strength ratio using the Singh method
+        # Try to compute the tensile strength using the Singh method
         config = "Method=2, OutputUnit=psi, PSlowness=DTCO, PSlownessUnit=us/ft"
         output_log = self.rock_mechanics.tensile_strength(config)
         self.assertIsInstance(output_log, wellcad.com.Log)
         self.rock_mechanics.remove_log(output_log.name)
 
-        # Try to compute the tensile strength ratio using the Li method
+        # Try to compute the tensile strength using the Li method
         config = "Method=3, OutputUnit=psi, PSlowness=DTCO, PSlownessUnit=us/ft"
         output_log = self.rock_mechanics.tensile_strength(config)
         self.assertIsInstance(output_log, wellcad.com.Log)
         self.rock_mechanics.remove_log(output_log.name)
 
-        # Try to compute the tensile strength ratio using the Zheng method
+        # Try to compute the tensile strength using the Zheng method
         config = "Method=4, OutputUnit=psi, PSlowness=DTCO, PSlownessUnit=us/ft"
         output_log = self.rock_mechanics.tensile_strength(config)
         self.assertIsInstance(output_log, wellcad.com.Log)
