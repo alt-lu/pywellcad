@@ -880,7 +880,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
 
 
     def test_retrogradation_color(self):
-        # verify that the property is initially set to red, then set it to green
+        # verify that the property is initially set to blue, then set it to green
         color = 16711680
         self.assertEqual(self.stacking_pattern_log.retrogradation_color, color)
         self.stacking_pattern_log.retrogradation_color = 0x00ff00
@@ -889,7 +889,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.stacking_pattern_log.retrogradation_color = color
 
     def test_progradation_color(self):
-        # verify that the property is initially set to blue, then set it to green
+        # verify that the property is initially set to red, then set it to green
         color = 255
         self.assertEqual(self.stacking_pattern_log.progradation_color, color)
         self.stacking_pattern_log.progradation_color = 0x00ff00
