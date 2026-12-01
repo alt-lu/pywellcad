@@ -79,7 +79,7 @@ class LithoDictionary(DispatchWrapper):
         return LithoPattern(self._dispatch.AddPattern())
 
     def remove_pattern(self, index_or_code):
-        """Removes the pattern corresponding to the index or code.
+        """Removes the pattern corresponding to the index or code. After removal, any LithoPattern object previously obtained for this pattern is no longer valid and must not be used.
 
         Parameters
         ----------
