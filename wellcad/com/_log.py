@@ -2450,7 +2450,11 @@ class Log(DispatchWrapper):
 
     @property
     def overflow_type(self):
-        """int: The type of overflow."""
+        """int: The type of overflow.
+        0: None
+        1: Clamp
+        2: Wrap
+        """
         return self._dispatch.OverflowType
 
     @overflow_type.setter
@@ -2554,7 +2558,7 @@ class Log(DispatchWrapper):
         Parameters
         ----------
         palette_name : str
-            path and name of the palette file to attach
+            Name of the palette to attach
         """
         self._dispatch.AttachPalette(palette_name)
 
