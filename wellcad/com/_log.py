@@ -2360,7 +2360,7 @@ class Log(DispatchWrapper):
 
     @property
     def use_associated_color(self):
-        """BOOL: Specifies whether the beds will be filled with the associated colors instead of the patterns."""
+        """bool: Specifies whether the beds will be filled with the associated colors instead of the patterns."""
         return self._dispatch.UseAssociatedColor
 
     @use_associated_color.setter
@@ -2369,7 +2369,7 @@ class Log(DispatchWrapper):
 
     @property
     def hide_symbol_background(self):
-        """BOOL: Specifies whether or not the symbols' background will be transparent."""
+        """bool: Specifies whether or not the symbols' background will be transparent."""
         return self._dispatch.HideSymbolBackground
 
     @hide_symbol_background.setter
@@ -2378,7 +2378,7 @@ class Log(DispatchWrapper):
 
     @property
     def symbol_scale(self):
-        """float: The scale factor for the symbols' size.
+        """float: The scale factor for the symbols' size, between 0.0 and 1.0.
         1.0 corresponds to 100%."""
         return self._dispatch.SymbolScale
 
@@ -2388,7 +2388,7 @@ class Log(DispatchWrapper):
 
     @property
     def display_contact(self):
-        """BOOL: Specifies whether or not the contacts are displayed on the log."""
+        """bool: Specifies whether or not the contacts are displayed on the log."""
         return self._dispatch.DisplayContact
 
     @display_contact.setter
@@ -2397,7 +2397,7 @@ class Log(DispatchWrapper):
 
     @property
     def display_text(self):
-        """BOOL: Specifies whether or not the text will be displayed."""
+        """bool: Specifies whether or not the text will be displayed."""
         return self._dispatch.DisplayText
 
     @display_text.setter
@@ -2406,7 +2406,7 @@ class Log(DispatchWrapper):
 
     @property
     def label_mode(self):
-        """int: The index of the text displaying mode.
+        """int: The index of the text displaying mode. Any value outside this range will be replaced by 1.
         0: Code only
         1: Description
         2: Code and description.

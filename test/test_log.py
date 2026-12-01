@@ -878,7 +878,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
 
 
     def test_associated_color(self):
-        # verify that the property is initially set to false, then set it to  true
+        # verify that the property is initially set to true, then set it to  false
         self.assertEqual(self.litho_log.use_associated_color, True)
         self.litho_log.use_associated_color = False
         # verify that the property has been changed and turn it back to the original value
@@ -886,7 +886,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.litho_log.use_associated_color = True
 
     def test_hide_symbol_background(self):
-        # verify that the property is initially set to false, then set it to  true
+        # verify that the property is initially set to true, then set it to  false
         self.assertEqual(self.litho_log.hide_symbol_background, True)
         self.litho_log.hide_symbol_background = False
         # verify that the property has been changed and turn it back to the original value
@@ -902,7 +902,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.litho_log.symbol_scale = 1
 
     def test_display_contact(self):
-        # verify that the property is initially set to true, then set it to  false
+        # verify that the property is initially set to false, then set it to  true
         self.assertEqual(self.litho_log.display_contact, False)
         self.litho_log.display_contact = True
         # verify that the property has been changed and turn it back to the original value
@@ -910,7 +910,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.litho_log.display_contact = False
 
     def test_display_text(self):
-        # verify that the property is initially set to true, then set it to  false
+        # verify that the property is initially set to false, then set it to  true
         self.assertEqual(self.litho_log.display_text, False)
         self.litho_log.display_text = True
         # verify that the property has been changed and turn it back to the original value
