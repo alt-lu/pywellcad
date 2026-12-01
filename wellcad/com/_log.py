@@ -2367,7 +2367,7 @@ class Log(DispatchWrapper):
         self._dispatch.ClassifierDictionary = dictionary._dispatch
 
     def attach_classifier_dictionary(self, dictionary_name):
-        """Attaches a new classifier dictionary to the Well/Mud/Interval Log.
+        """Attaches a new classifier dictionary to the Well/Mud/Interval Log. It raises an error if the file can't be read.
 
         Parameters
         ----------
@@ -2376,7 +2376,7 @@ class Log(DispatchWrapper):
 
         Returns
         -------
-            ClassifierDictionary
-                The ClassifierDictionary object
+        ClassifierDictionary
+            The ClassifierDictionary object
         """
         return ClassifierDictionary(self._dispatch.AttachClassifierDictionary(dictionary_name))

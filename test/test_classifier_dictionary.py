@@ -1,5 +1,4 @@
 import unittest
-import pathlib
 import wellcad.com
 from ._extra_asserts import ExtraAsserts
 from ._sample_path import SamplePath
@@ -13,7 +12,6 @@ class TestClassifierDictionary(unittest.TestCase, ExtraAsserts, SamplePath):
         cls.borehole = cls.app.open_borehole(str(cls.sample_path / "Classic Sample.wcl"))
         cls.log = cls.borehole.get_log("Lithology from GR Classification")
         cls.dict = cls.log.classifier_dictionary
-        cls.log.classifier_dictionary = cls.dict
 
     @classmethod
     def tearDownClass(cls):
@@ -47,11 +45,11 @@ class TestClassifierDictionary(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertGreater(self.dict.nb_of_classifiers, nb_init)
 
         # remove it from the dictionary
-        self.dict.remove_classifier(self.dict.nb_of_classifiers - 1);
+        self.dict.remove_classifier(self.dict.nb_of_classifiers - 1)
 
     def test_remove_classifier(self):
         # add a new classifier item
-        new_classifier = self.dict.add_classifier
+        new_classifier = self.dict.add_classifier()
 
         # get the number of classifiers in the dictionary
         nb_init = self.dict.nb_of_classifiers

@@ -1,5 +1,4 @@
 import unittest
-import pathlib
 import wellcad.com
 from ._extra_asserts import ExtraAsserts
 from ._sample_path import SamplePath
@@ -22,7 +21,7 @@ class TestClassifierItem(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertAttrEqual(self.item, "name", 'sandstone')
 
     def test_color(self):
-        # verify that the property is initially set to X, then set it to red
+        # get an initial color, then set the color to red
         init_color = 15020032
         self.assertEqual(self.item.color, init_color)
         self.item.color = 0x0000ff

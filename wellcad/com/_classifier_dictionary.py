@@ -43,7 +43,7 @@ class ClassifierDictionary(DispatchWrapper):
     def add_classifier(self):
         """Adds and returns a new classifier item using default settings.
         Default settings:
-        * Name: Class
+        * Name: Class (can't be changed)
         * Color: black
         * Low value: 0
         * High value: 1
@@ -56,16 +56,16 @@ class ClassifierDictionary(DispatchWrapper):
         return ClassifierItem(self._dispatch.AddClassifier())
 
     def remove_classifier(self, index_or_name):
-        """Removes the classifier item corresponding to the index or code.
+        """Removes the classifier item corresponding to the index or name.
 
         Parameters
         ----------
-        index_or_code : int or str
-            The index or the code of the classifier item.
+        index_or_name : int or str
+            The index or the name of the classifier item.
 
         Returns
         -------
-        BOOL
+        bool
             Whether the targeted classifier item has been removed from the dictionary or not.
         """
         return self._dispatch.RemoveClassifier(index_or_name)
