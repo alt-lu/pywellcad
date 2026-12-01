@@ -2407,19 +2407,23 @@ class Log(DispatchWrapper):
         left_border : str or float
             Can be a constant value, the name of a log or the left border of the shading log (if the log's right border has not already been selected.
 
-
         right_border : str or float
             Can be a constant value, the name of a log or the right border of the shading log (if the log's left border has not already been selected).
+
+        Returns
+        -------
+        bool
+            Whether the operation was a sucess.
         """
-        self._dispatch.SetLeftRightBorder(left_border, right_border)
+        return self._dispatch.SetLeftRightBorder(left_border, right_border)
 
     @property
-    def get_left_border(self):
+    def left_border(self):
         """str: The name of the left border. It can be the name of a log, the left border of the shading log or a string containing a number."""
         return self._dispatch.LeftBorder
 
     @property
-    def get_right_border(self):
+    def right_border(self):
         """str: The name of the right border. It can be the name of a log, the right border of the shading log or a string containing a number."""
         return self._dispatch.RightBorder
 
