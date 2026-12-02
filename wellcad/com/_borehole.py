@@ -24,7 +24,7 @@ class Borehole(DispatchWrapper):
                          "Transmissivity", "ShearWaveVelocity", "EllipseFitting", "BreakoutAutoPick",
                          "CreateLinkedLog", "DipTrend", "OverburdenPressure", "PorePressure", "HorzStressMin", "HorzStressMax",
                          "HydrostaticPressure", "DensityEx",  "StaticYoungModulus", "DynamicYoungModulus", "TensileStrength",
-                         "ShearWaveVelocityEx")
+                         "ShearWaveVelocityEx", "ShearModulus")
 
     @property
     def name(self):
@@ -4870,3 +4870,47 @@ class Borehole(DispatchWrapper):
             A log containing the shear wave velocity, or None if the process failed.
         """
         return Log(self._dispatch.ShearWaveVelocityEx(config))
+      
+    def shear_modulus(self, config=None):
+        """Computes the shear modulus using the method and parameters specified in the configuration file.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+            [ShearModulus]
+            ; Method : one of : 0 (constant), 1 (Khair, for sandstones), 2 (Horsud, for shales), 3 (Elastic, for all rocks); default = 0
+            ; OutputUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2; default = GPa
+            ; Constant : log or value (Method 0)
+            ; ConstantUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2; default = GPa
+            ; Porosity : log or value, as a fraction (Method 1); default = 0.2
+            ; PSlowness : log or value (Method 2); default = 300
+            ; PSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft; default = us/ft
+            ; YoungModulus : log or value (Method 3); default = 100
+            ; YoungModulusUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2; default = GPa
+            ; PoissonRatio : log or value, no unit (Method 3); default = 0.25
+            ; TopDepth and BottomDepth: depth range. If equal, the full depth range is considered
+
+            Method = 1
+            OutputUnit = MPa
+            Constant = 100
+            ConstantUnit = MPa
+            Porosity = 0.3
+            PSlowness = 2000
+            PSlownessUnit = m/s
+            YoungModulus = 10
+            YoungModulusUnit = Mpsi
+            PoissonRatio = 0.35
+            TopDepth = 100
+            BottomDepth = 135
+
+        Returns
+        -------
+        Log
+            A log containing the shear modulus, or None if the process failed.
+        """
+        return Log(self._dispatch.ShearModulus(config))

@@ -363,6 +363,31 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         linked_linked_log.get_litho_bed(3).litho_code = original_litho_code
         linked_linked_log.name = "Litho"
 
+    def test_shear_modulus(self):
+        # Try to compute the shear modulus using the constant method
+        config = "Method=0, OutputUnit=GPa, Constant=5, ConstantUnit=GPa"
+        output_log = self.rock_mechanics.shear_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the shear modulus using the Khair method
+        config = "Method=1, OutputUnit=GPa, Porosity=0.3"
+        output_log = self.rock_mechanics.shear_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the shear modulus using the Horsud method
+        config = "Method=2, OutputUnit=GPa, PSlowness=DTCO, PSlownessUnit=us/ft"
+        output_log = self.rock_mechanics.shear_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the shear modulus using the elastic method
+        config = "Method=3, OutputUnit=GPa, YoungModulus=E_DYN, YoungModulusUnit=psi, PoissonRatio=0.3"
+        output_log = self.rock_mechanics.shear_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
     def test_shear_wave_velocity(self):
         # Try to compute the shear wave velocity using the constant method
         config = "Method=0, OutputUnit=m/s, Constant=2000, ConstantUnit=m/s"
