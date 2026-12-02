@@ -24,7 +24,7 @@ class Borehole(DispatchWrapper):
                          "Transmissivity", "ShearWaveVelocity", "EllipseFitting", "BreakoutAutoPick",
                          "CreateLinkedLog", "DipTrend", "OverburdenPressure", "PorePressure", "HorzStressMin", "HorzStressMax",
                          "HydrostaticPressure", "DensityEx",  "StaticYoungModulus", "DynamicYoungModulus", "TensileStrength",
-                         "ShearWaveVelocityEx", "ShearModulus", "DynamicPoissonRatio")
+                         "ShearWaveVelocityEx", "ShearModulus", "DynamicPoissonRatio", "FrictionAngle")
 
     @property
     def name(self):
@@ -4950,3 +4950,41 @@ class Borehole(DispatchWrapper):
             A log containing the dynamic poisson ratio, or None if the process failed.
         """
         return Log(self._dispatch.DynamicPoissonRatio(config))
+      
+    def friction_angle(self, config=None):
+        """Computes the friction angle using the method and parameters specified in the configuration file.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+            [FrictionAngle]
+            ; Method : one of : 0 (constant), 1 (Weingarten and Perkins, for sandstones), 2 (Ameen, for carbonates), 3 (Lal, for shales); default = 0
+            ; ConstantOrLog : log or value, in degrees (Method 0); default = 0
+            ; Porosity : log or value, as a fraction (Methods 1 and 2); default = 0.2
+            ; PSlowness : log or value (Method 3); default = 2
+            ; PSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft, default m/s
+            ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
+
+            Method = 1
+            ConstantOrLog = 20
+            Porosity = 0.3
+            PSlowness = DTCO
+            PSlownessUnit = us/ft
+            TopDepth = 100
+            BottomDepth = 135
+
+            Unlike the other geomechanics processes, the constant value for this
+            process is set with the ``ConstantOrLog`` key, not ``Constant``. A
+            ``Constant`` key is ignored and the default of 0 degrees is used.
+
+        Returns
+        -------
+        Log
+            A log containing the friction angle, or None if the process failed.
+        """
+        return Log(self._dispatch.FrictionAngle(config))
