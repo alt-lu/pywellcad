@@ -24,7 +24,7 @@ class Borehole(DispatchWrapper):
                          "Transmissivity", "ShearWaveVelocity", "EllipseFitting", "BreakoutAutoPick",
                          "CreateLinkedLog", "DipTrend", "OverburdenPressure", "PorePressure", "HorzStressMin", "HorzStressMax",
                          "HydrostaticPressure", "DensityEx",  "StaticYoungModulus", "DynamicYoungModulus", "TensileStrength",
-                         "ShearWaveVelocityEx", "ShearModulus", "DynamicPoissonRatio", "FrictionAngle")
+                         "ShearWaveVelocityEx", "ShearModulus", "DynamicPoissonRatio", "FrictionAngle", "CompWaveVelocity")
 
     @property
     def name(self):
@@ -4988,3 +4988,40 @@ class Borehole(DispatchWrapper):
             A log containing the friction angle, or None if the process failed.
         """
         return Log(self._dispatch.FrictionAngle(config))
+      
+    def comp_wave_velocity(self, config=None):
+        """Computes the compressional wave velocity using the method and parameters specified in the configuration file.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+            [CompWaveVelocity]
+            ; method : one of : 0 (constant), 1 (Christensen and Stanley, for all types of rocks), 2 (Lindseth, for sedimentary rocks), 3 (Christensen, for ultrabasic volcanic rocks), 4 (Yasar and Erdogan, for carbonates); default = 0
+            ; OutputUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft, default : km/s
+            ; ConstantOrLog : log or value
+            ; ConstantUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft, default : km/s
+            ; Density : log or value
+            ; DensityUnit : one of : g/cc, g/cm3, kg/m3, lb/ft3, lb/in3, lb/gal, kg/l, default : g/cc
+            ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
+
+            Method = 1
+            OutputUnit = m/s
+            ConstantOrLog = 1700
+            ConstantUnit = m/s
+            Density = 2.5
+            DensityUnit = g/cc
+            TopDepth = 100
+            BottomDepth = 135
+
+        Returns
+        -------
+        Log
+            A log containing the compressional wave velocity, or None if the process failed.
+        """
+        return Log(self._dispatch.CompWaveVelocity(config))
+

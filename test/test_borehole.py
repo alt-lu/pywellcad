@@ -363,6 +363,37 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         linked_linked_log.get_litho_bed(3).litho_code = original_litho_code
         linked_linked_log.name = "Litho"
 
+    def test_comp_wave_velocity(self):
+        # Try to compute the compressional wave velocity using the constant method
+        config = "Method=0, OutputUnit=m/s, ConstantOrLog=1700, ConstantUnit=m/s"
+        output_log = self.rock_mechanics.comp_wave_velocity(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the compressional wave velocity using the Christensen and Stanley method
+        config = "Method=1, OutputUnit=m/s, Density=RHOB, DensityUnit=g/cc"
+        output_log = self.rock_mechanics.comp_wave_velocity(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the compressional wave velocity using the Lindseth method
+        config = "Method=2, OutputUnit=m/s, Density=RHOB, DensityUnit=g/cc"
+        output_log = self.rock_mechanics.comp_wave_velocity(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the compressional wave velocity using the Christensen method
+        config = "Method=3, OutputUnit=m/s, Density=RHOB, DensityUnit=g/cc"
+        output_log = self.rock_mechanics.comp_wave_velocity(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the compressional wave velocity using the Yasar and Erdogan method
+        config = "Method=4, OutputUnit=m/s, Density=RHOB, DensityUnit=g/cc"
+        output_log = self.rock_mechanics.comp_wave_velocity(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
     def test_friction_angle(self):
         # constant method: note the key is ConstantOrLog for this process
         output_log = self.rock_mechanics.friction_angle("Method=0, ConstantOrLog=20")
