@@ -362,6 +362,79 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         linked_linked_log.get_litho_bed(3).litho_code = original_litho_code
         linked_linked_log.name = "Litho"
 
+    def test_static_young_modulus(self):
+        # Try to compute the static Young modulus using the constant method
+        config = "Method=0, OutputUnit=Mpsi, Constant=10, ConstantUnit=Mpsi"
+        output_log = self.rock_mechanics.static_young_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the static Young modulus using the Lacy method (for sandstones)
+        config = "Method=1, OutputUnit=Mpsi, DynamicYoungModulus=E_DYN, DynamicYoungModulusUnit=Mpsi"
+        output_log = self.rock_mechanics.static_young_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the static Young modulus using the Lacy method (for sandstones)
+        config = "Method=2, OutputUnit=Mpsi, DynamicYoungModulus=E_DYN, DynamicYoungModulusUnit=Mpsi"
+        output_log = self.rock_mechanics.static_young_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the static Young modulus using the Ranjbar and Karami method (for carbonates)
+        config = "Method=3, OutputUnit=Mpsi, DynamicYoungModulus=E_DYN, DynamicYoungModulusUnit=Mpsi"
+        output_log = self.rock_mechanics.static_young_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the static Young modulus using the Christaras method (for all rocks)
+        config = "Method=4, OutputUnit=Mpsi, DynamicYoungModulus=E_DYN, DynamicYoungModulusUnit=Mpsi"
+        output_log = self.rock_mechanics.static_young_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+    def test_dynamic_young_modulus(self):
+        # Try to compute the dynamic Young modulus using the constant method
+        config = "Method=0, OutputUnit=Mpsi, Constant=10, ConstantUnit=Mpsi"
+        output_log = self.rock_mechanics.dynamic_young_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the dynamic Young modulus using the slowness and density (Raw inputs) method
+        config = "Method=1, OutputUnit=Mpsi, PSlowness=DTCO, PSlownessUnit=us/ft, SSlowness=DTSM, SSlownessUnit=us/ft, Density=RHOB, DensityUnit=g/cc"
+        output_log = self.rock_mechanics.dynamic_young_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the dynamic Young modulus using the shear modulus and Poisson ratio method
+        config = "Method=2, OutputUnit=Mpsi, ShearModulus=5, ShearModulusUnit=GPa, PoissonRatio=0.3"
+        output_log = self.rock_mechanics.dynamic_young_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the dynamic Young modulus using the Horsud method
+        config = "Method=3, OutputUnit=Mpsi, PSlowness=DTCO, PSlownessUnit=us/ft"
+        output_log = self.rock_mechanics.dynamic_young_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the dynamic Young modulus using the Sabatakakis method (for limestones)
+        config = "Method=4, OutputUnit=Mpsi, UCS=UCS, UCSUnit=psi"
+        output_log = self.rock_mechanics.dynamic_young_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the dynamic Young modulus using the Sabatakakis method (for sandstones)
+        config = "Method=5, OutputUnit=Mpsi, UCS=UCS, UCSUnit=psi"
+        output_log = self.rock_mechanics.dynamic_young_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the dynamic Young modulus using the Edimann method (for sandstones)
+        config = "Method=6, OutputUnit=Mpsi, Porosity=0.3"
+        output_log = self.rock_mechanics.dynamic_young_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
     def test_density(self):
         # Try to compute the density using the constant method
         config = "Method=0, OutputUnit=g/cc, Constant=2.5, ConstantUnit=g/cc"
