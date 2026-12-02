@@ -1011,7 +1011,6 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertNotEqual(self.sonic_e1_mud_log.digits, 2)
         self.sonic_e1_mud_log.digits = 2
 
-
     def test_attach_palette(self):
         self.gr_log.attach_palette("Palette1")
 
@@ -1022,6 +1021,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
 
         # Make a copy of a well log and assign the same dictionary
         copy_gr_log = self.borehole.add_log(self.gr_log)
+        # It'll fail here, we have the same issue as in test_litho_dictionary_scope
         copy_gr_log.classifier_dictionary = classif_dict
         copied_dictionary = copy_gr_log.classifier_dictionary
         self.assertEqual(copied_dictionary.nb_of_classifiers, classif_dict.nb_of_classifiers)
@@ -1041,7 +1041,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
 
     def test_retrogradation_color(self):
         # verify that the property is initially set to blue, then set it to green
-        color = 16711680
+        color = 255
         self.assertEqual(self.stacking_pattern_log.retrogradation_color, color)
         self.stacking_pattern_log.retrogradation_color = 0x00ff00
         # verify that the property has been changed and turn it back to the original value
@@ -1050,7 +1050,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
 
     def test_progradation_color(self):
         # verify that the property is initially set to red, then set it to green
-        color = 255
+        color = 16711680
         self.assertEqual(self.stacking_pattern_log.progradation_color, color)
         self.stacking_pattern_log.progradation_color = 0x00ff00
         # verify that the property has been changed and turn it back to the original value
@@ -1102,8 +1102,8 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.shading_log.set_left_right_border("-log border-", "RHOB")
 
         # verify that the properties has been changed and turn it back to the original value
-        self.assertNotEqual(self.shading_log.get_left_border, "RHOB")
-        self.assertNotEqual(self.shading_log.get_right_border, "NPHI")
+        self.assertNotEqual(self.shading_log.left_border, "RHOB")
+        self.assertNotEqual(self.shading_log.right_border, "NPHI")
         self.shading_log.set_left_right_border("RHOB", "NPHI")
 
     def test_associated_color(self):
