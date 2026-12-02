@@ -23,7 +23,7 @@ class Borehole(DispatchWrapper):
                          "NMRFluidVolumes", "ROPAverage", "SharpenRGBLog", "RetinexFilterRGBLog", 
                          "Transmissivity", "ShearWaveVelocity", "EllipseFitting", "BreakoutAutoPick",
                          "CreateLinkedLog", "DipTrend", "OverburdenPressure", "PorePressure", "HorzStressMin", "HorzStressMax",
-                         "HydrostaticPressure", "DensityEx",  "StaticYoungModulus", "DynamicYoungModulus")
+                         "HydrostaticPressure", "DensityEx",  "StaticYoungModulus", "DynamicYoungModulus", "TensileStrength")
 
     @property
     def name(self):
@@ -4796,3 +4796,39 @@ class Borehole(DispatchWrapper):
             A log containing the dynamic Young modulus, or None if the process failed.
         """
         return Log(self._dispatch.DynamicYoungModulus(config))
+      
+    def tensile_strength(self, config=None):
+        """Computes the tensile strength using the method and parameters specified in the configuration file.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+            [TensileStrength]
+            ; Method : one of : 0 (constant), 1 (Khandelwal, for all types of rocks), 2 (Singh, for all types of rocks), 3 (Li, for granites), 4 (Zheng, for sedimentary rocks); default = 0
+            ; OutputUnit : one of : psi, MPa, Mpsi, GPa; default : MPa
+            ; Constant : log or value
+            ; ConstantUnit : one of : psi, MPa, Mpsi, GPa; default : MPa
+            ; PSlowness : log or value
+            ; PSlownessUnit : one of : us/ft, us/m, ft/us, m/s, default : m/s
+            ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
+
+            Method = 1
+            OutputUnit = psi
+            Constant = 100
+            ConstantUnit = psi
+            PSlowness = DTCO
+            PSlownessUnit = us/ft
+            TopDepth = 100
+            BottomDepth = 135
+
+        Returns
+        -------
+        Log
+            A log containing the tensile strength, or None if the process failed.
+        """
+        return Log(self._dispatch.TensileStrength(config))
