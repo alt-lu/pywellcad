@@ -363,6 +363,30 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         linked_linked_log.get_litho_bed(3).litho_code = original_litho_code
         linked_linked_log.name = "Litho"
 
+    def test_UCS(self):
+        p = "PSlowness=DTCO, PSlownessUnit=us/ft"
+        e = "DynamicYoungModulus=E_DYN, DynamicYoungModulusUnit=Mpsi"
+        phi = "Porosity=0.3"
+        rho = "Density=RHOB, DensityUnit=g/cc"
+        inputs = {
+            0: "Constant=10000, ConstantUnit=psi",  # constant
+            1: p, 2: e, 3: p, 4: e, 5: p,  # McNally, Bradford, Militzer, Plumb, Golubev
+            6: p, 7: e, 8: p,  # Chang (1) shales, Horsud, Nygaard-Hareland shales
+            9: phi, 10: phi,  # Edimann, Vernik
+            11: p, 12: p, 13: e, 14: p, 15: p,
+            # Freyburg, Chang (2) shales, Chang (1)/(2) sandstones, Nygaard-Hareland sandstones
+            16: f"{p}, {rho}", 17: p,  # Chang (3) sandstones, Lal
+            18: f"{p}, {rho}", 19: p,  # Moos, Horsud (2)
+        }
+
+        # Try compute the UCS with every method and verify the output
+        for method, params in inputs.items():
+            with self.subTest(method=method):
+                output_log = self.rock_mechanics.UCS(f"Method={method}, OutputUnit=psi, {params}")
+                self.assertIsNotNone(output_log)
+                self.assertIsInstance(output_log, wellcad.com.Log)
+                self.rock_mechanics.remove_log(output_log.name)
+                
     def test_biot(self):
         configs = [
             "Method=0, ConstantOrLog=0.2",                                                                  # constant

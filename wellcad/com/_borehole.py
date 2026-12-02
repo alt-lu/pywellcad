@@ -25,7 +25,7 @@ class Borehole(DispatchWrapper):
                          "CreateLinkedLog", "DipTrend", "OverburdenPressure", "PorePressure", "HorzStressMin", "HorzStressMax",
                          "HydrostaticPressure", "DensityEx",  "StaticYoungModulus", "DynamicYoungModulus", "TensileStrength",
                          "ShearWaveVelocityEx", "ShearModulus", "DynamicPoissonRatio", "FrictionAngle", "CompWaveVelocity", 
-                         "BulkModulus", "Biot")
+                         "BulkModulus", "Biot", "UCS")
 
     @property
     def name(self):
@@ -5113,3 +5113,56 @@ class Borehole(DispatchWrapper):
             A log containing the biot coefficient (no unit, between 0 and 1), or None if the process failed.
         """
         return Log(self._dispatch.Biot(config))
+      
+    def UCS(self, config=None):
+        """Computes the uniaxial compressive strength using the method and parameters specified in the configuration file.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+            [UCS]
+                ; Method : one of :
+                ;   0 (constant), 1 (McNally, for sandstones), 2 (Bradford, for sandstones),
+                ;   3 (Militzer, for limestones and dolomites), 4 (Plumb, for sandstones), 5 (Golubev, for carbonates),
+                ;   6 (Chang (1), for shales), 7 (Horsud, for shales), 8 (Nygaard and Hareland, for shales),
+                ;   9 (Edimann, for sandstones), 10 (Vernik, for sandstones), 11 (Freyburg, for sandstones),
+                ;   12 (Chang (2), for shales), 13 (Chang (1), for sandstones), 14 (Chang (2), for sandstones),
+                ;   15 (Nygaard and Hareland, for sandstones), 16 (Chang (3), for sandstones), 17 (Lal, for shales),
+                ;   18 (Moos, for sandstones), 19 (Horsud (2), for shales); default = 0
+                ; OutputUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2; default = MPa
+                ; Constant : log or value (Method 0)
+                ; ConstantUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2; default = MPa
+                ; PSlowness : log or value (Methods 1, 3, 5, 6, 8, 11, 12, 14 to 19); default = 300
+                ; PSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft; default = us/ft
+                ; DynamicYoungModulus : log or value (Methods 2, 4, 7, 13); default = 40
+                ; DynamicYoungModulusUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2; default = MPa
+                ; Porosity : log or value, as a fraction (Methods 9, 10); default = 0.2
+                ; Density : log or value (Methods 16, 18); default = 2
+                ; DensityUnit : one of : g/cc, g/cm3, kg/m3, lb/ft3, lb/in3, lb/gal, kg/l; default = g/cc
+                ; TopDepth and BottomDepth: depth range. If equal, the full depth range is considered
+
+            Method = 1
+            OutputUnit = MPa
+            Constant = 100
+            ConstantUnit = MPa
+            Porosity = 0.3
+            PSlowness = 2000
+            PSlownessUnit = m/s
+            DynamicYoungModulus = 10
+            DynamicYoungModulusUnit = Mpsi
+            Density = 2.5
+            DensityUnit = g/cc
+            TopDepth = 100
+            BottomDepth = 135
+
+        Returns
+        -------
+        Log
+            A log containing the uniaxial compressive strength, or None if the process failed.
+        """
+        return Log(self._dispatch.UCS(config))
