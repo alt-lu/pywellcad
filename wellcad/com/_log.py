@@ -2456,6 +2456,8 @@ class Log(DispatchWrapper):
     @classified.setter
     def classified(self, classified):
         self._dispatch.Classified = classified
+
+    @property
     def use_associated_color(self):
         """bool: Specifies whether the beds will be filled with the associated colors instead of the patterns."""
         return self._dispatch.UseAssociatedColor
@@ -2718,6 +2720,7 @@ class Log(DispatchWrapper):
         """
         self._dispatch.AttachPalette(palette_name)
 
+    @property
     def classifier_dictionary(self):
         """ClassifierDictionary: The classifier library used by the log (Well/Mud/Interval)."""
         return ClassifierDictionary(self._dispatch.ClassifierDictionary)
@@ -2740,8 +2743,9 @@ class Log(DispatchWrapper):
             The ClassifierDictionary object
         """
         return ClassifierDictionary(self._dispatch.AttachClassifierDictionary(dictionary_name))
-      
-        def retrogradation_color(self):
+
+    @property
+    def retrogradation_color(self):
         """int: The color of the retrogradation patterns.
 
         Colours are specified as a 32 bit integer with an ``xBGR`` structure.
@@ -2781,7 +2785,7 @@ class Log(DispatchWrapper):
     @aggradation_color.setter
     def aggradation_color(self, color):
         self._dispatch.AggradationColor = color
-        
+
     @property
     def shading_style(self):
         """int: The index of the shading style.
@@ -2897,8 +2901,8 @@ class Log(DispatchWrapper):
     @scale_factor.setter
     def scale_factor(self, value):
         self._dispatch.ScaleFactor = value
-        
-            @property
+
+    @property
     def cardinal_points_color(self):
         """int: The color of the cardinal points.
 
