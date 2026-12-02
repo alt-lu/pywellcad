@@ -415,6 +415,21 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         output_log = self.rock_stress.min_horz_stress(config)
         self.assertIsInstance(output_log, wellcad.com.Log)
         self.rock_stress.remove_log(output_log.name)
+        
+    def test_max_horz_stress(self):
+        # Try to compute the maximum horizontal stress using the constant method
+        config = "Method=0, OutputUnit=psi, Constant=5000, ConstantUnit=psi"
+        output_log = self.rock_stress.max_horz_stress(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.assertEqual(output_log.get_data(0), 5000)
+        self.rock_stress.remove_log(output_log.name)
+
+        # Try to compute the maximum horizontal stress using the poro-elastic method
+        config = "Method=1, OutputUnit=psi, VerticalPressure=OverburdenPressure, VerticalPressureUnit=psi, PorePressure=PP, PorePressureUnit=psi, YoungModulus=E_DYN, YoungModulusUnit=psi, PoissonRatio=POISSON_DYN, BiotCoefficient=Biot, StrainMax=0.0007, StrainMin=0.00006"
+        output_log = self.rock_stress.max_horz_stress(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_stress.remove_log(output_log.name)
+
 
 if __name__ == '__main__':
     unittest.main()
