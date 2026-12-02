@@ -368,9 +368,10 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         nb_of_logs = self.classic_borehole.nb_of_logs
 
         # Apply the drift correction process
-        self.classic_borehole.drift_correction("Sonic", "Sonic - E1", False, config)
+        corrected_log = self.classic_borehole.drift_correction("Sonic", "Sonic - E1", False, config)
 
         # Verify that a new log has been added to the borehole document
+        self.assertIsInstance(corrected_log, wellcad.com.Log)
         self.assertGreater(self.classic_borehole.nb_of_logs, nb_of_logs)
 
 if __name__ == '__main__':
