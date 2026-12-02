@@ -363,6 +363,32 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         linked_linked_log.get_litho_bed(3).litho_code = original_litho_code
         linked_linked_log.name = "Litho"
 
+    def test_bulk_modulus(self):
+        # Try to compute the bulk modulus using the constant method
+        config = "Method=0, OutputUnit=GPa, ConstantOrLog=0.2, ConstantUnit=GPa"
+        output_log = self.rock_mechanics.bulk_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the bulk modulus using the Khair method
+        config = "Method=1, OutputUnit=GPa, Porosity=0.2"
+        output_log = self.rock_mechanics.bulk_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the bulk modulus using the Abbas method
+        config = "Method=2, OutputUnit=GPa, Porosity=0.2"
+        output_log = self.rock_mechanics.bulk_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the bulk modulus using the elastic method
+        config = "Method=3, OutputUnit=GPa, YoungModulus=9000, YoungModulusUnit=MPa, PoissonRatio=0.25"
+        output_log = self.rock_mechanics.bulk_modulus(config)
+        self.assertIsNotNone(output_log)
+        self.assertAlmostEqual(output_log.get_data(0), 6.0, places=3)
+        self.rock_mechanics.remove_log(output_log.name)
+
     def test_comp_wave_velocity(self):
         # Try to compute the compressional wave velocity using the constant method
         config = "Method=0, OutputUnit=m/s, ConstantOrLog=1700, ConstantUnit=m/s"

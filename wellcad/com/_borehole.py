@@ -24,7 +24,8 @@ class Borehole(DispatchWrapper):
                          "Transmissivity", "ShearWaveVelocity", "EllipseFitting", "BreakoutAutoPick",
                          "CreateLinkedLog", "DipTrend", "OverburdenPressure", "PorePressure", "HorzStressMin", "HorzStressMax",
                          "HydrostaticPressure", "DensityEx",  "StaticYoungModulus", "DynamicYoungModulus", "TensileStrength",
-                         "ShearWaveVelocityEx", "ShearModulus", "DynamicPoissonRatio", "FrictionAngle", "CompWaveVelocity")
+                         "ShearWaveVelocityEx", "ShearModulus", "DynamicPoissonRatio", "FrictionAngle", "CompWaveVelocity", 
+                         "BulkModulus")
 
     @property
     def name(self):
@@ -5024,4 +5025,45 @@ class Borehole(DispatchWrapper):
             A log containing the compressional wave velocity, or None if the process failed.
         """
         return Log(self._dispatch.CompWaveVelocity(config))
+      
+      
+    def bulk_modulus(self, config=None):
+        """Computes the bulk modulus using the method and parameters specified in the configuration file.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+            [BulkModulus]
+            ; Method : one of : 0 (constant), 1 (Khair, for sandstone), 2 (Abbas, for sandstone), 3 (Elastic, for all rocks); default = 0
+            ; OutputUnit : one of : GPa, MPa, Pa, bar, psi, atm, Mpsi, N/m2
+            ; ConstantOrLog : log name or value (Method 0); default = 0
+            ; ConstantUnit : one of : GPa, MPa, Pa, bar, psi, atm, Mpsi, N/m2
+            ; Porosity : log name or value, as a fraction 0-1 (Methods 1 and 2); default = 0.2
+            ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
+            ; YoungModulus : log name or value (Method 3); default = 100
+            ; YoungModulusUnit : one of : GPa, MPa, Pa, bar, psi, atm, Mpsi, N/m2
+            ; PoissonRatio : log name or value, no unit (Method 3); default = 0.25
+
+            Method = 1
+            OutputUnit = GPa
+            ConstantOrLog = 0.2
+            ConstantUnit = GPa
+            Porosity = 0.2
+            YoungModulus = E_DYN
+            YoungModulusUnit = psi
+            PoissonRatio = POISSON_DYN
+            TopDepth = 100
+            BottomDepth = 135
+
+        Returns
+        -------
+        Log
+            A log containing the bulk modulus, or None if the process failed.
+        """
+        return Log(self._dispatch.BulkModulus(config))
 
