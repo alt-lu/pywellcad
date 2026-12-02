@@ -2357,6 +2357,7 @@ class Log(DispatchWrapper):
             the password needed to make changes to the protection level.
         """
         self._dispatch.AllowViewLogHistory(export, password)
+
     @property
     def caliper_from_log(self):
         """BOOL: Specifies whether we extract the caliper values from the caliper log or not (then we use the fixed value)."""
@@ -2368,7 +2369,7 @@ class Log(DispatchWrapper):
 
     @property
     def depth_of_img_from_log(self):
-        """BOOL: Specifies whether we extract the DoI values from the DoI log or not (then we use the fixed value)."""
+        """bool: Whether caliper values are read from the caliper log (True) or the fixed caliper_value is used (False)."""
         return self._dispatch.DepthOfImgFromLog
 
     @depth_of_img_from_log.setter
@@ -2416,7 +2417,7 @@ class Log(DispatchWrapper):
 
     @property
     def display_full_partial_picks(self):
-        """BOOL: Specifies whether or not the sinusoids are entirely drawn when dealing with partial picks (with a dotted line for parts not included in the offsets of the fracture)."""
+        """bool: Specifies whether or not the sinusoids are entirely drawn when dealing with partial picks (with a dotted line for parts not included in the offsets of the fracture)."""
         return self._dispatch.DisplayFullPartialPicks
 
     @display_full_partial_picks.setter
@@ -2425,7 +2426,7 @@ class Log(DispatchWrapper):
 
     @property
     def display_nodes(self):
-        """BOOL: Specifies whether the nodes of a structure log are displayed or not."""
+        """bool: Specifies whether the nodes of a structure log are displayed or not."""
         return self._dispatch.DisplayNodes
 
     @display_nodes.setter
@@ -2434,7 +2435,7 @@ class Log(DispatchWrapper):
 
     @property
     def display_opening(self):
-        """BOOL: Specifies for a breakout log using a symbol style whether the opening angles are displayed or not."""
+        """bool: Specifies for a breakout log using a symbol style whether the opening angles are displayed or not."""
         return self._dispatch.DisplayOpening
 
     @display_opening.setter
@@ -2442,13 +2443,26 @@ class Log(DispatchWrapper):
         self._dispatch.DisplayOpening = display
 
     def set_caliper_log(self, caliper_log):
-        """caliper_log: The index or the title of the caliper log"""
+        """Sets the well log used as caliper when ``caliper_from_log`` is True.
+
+        Parameters
+        ----------
+        caliper_log : int or str
+            Zero-based index or title of a well log. The call is ignored
+            if the log does not exist or is not a well log.
+        """
         self._dispatch.SetCaliperLog(caliper_log)
 
     def set_depth_of_img_log(self, depth_of_img_log):
-        """depth_of_img_log: The index or the title of the depth of image log"""
+        """Sets the well log used as depth of image when ``depth_of_img_from_log`` is True.
+
+        Parameters
+        ----------
+        depth_of_img_log : int or str
+            Zero-based index or title of a well log. The call is ignored
+            if the log does not exist or is not a well log.
+        """
         self._dispatch.SetDepthOfImgLog(depth_of_img_log)
-        return self._dispatch.MajGridTickStyle
 
     def remove_attribute(self, name):
         """Remove the chosen attribute from a Breakout/Lineation/Structure Log.

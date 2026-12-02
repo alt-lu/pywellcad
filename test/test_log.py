@@ -971,5 +971,15 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         # verify that the structure log contains only 1 attribute
         self.assertEqual(self.structure_log.nb_of_attributes, 1)
 
+    def test_remove_attribute(self):
+        nb_init = self.structure_log.nb_of_attributes
+        self.structure_log._dispatch.InsertNewAttribute("TestAttribute")
+        self.assertEqual(self.structure_log.nb_of_attributes, nb_init + 1)
+        self.structure_log.remove_attribute("TestAttribute")
+        self.assertEqual(self.structure_log.nb_of_attributes, nb_init)
+        # unknown names are ignored
+        self.structure_log.remove_attribute("DoesNotExist")
+        self.assertEqual(self.structure_log.nb_of_attributes, nb_init)
+
 if __name__ == '__main__':
     unittest.main()
