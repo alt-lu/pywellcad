@@ -59,6 +59,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
 
         cls.nmr_borehole = cls.app.open_borehole(str(cls.sample_path / "NMR Demo.WCL"))
         cls.percentage_log = cls.nmr_borehole.get_log("Fluid Volumes")
+        cls.classifier_dict = str(cls.fixture_path / "Classifier.cct")
 
     @classmethod
     def tearDownClass(cls):
@@ -984,6 +985,29 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
     def test_attach_palette(self):
         self.gr_log.attach_palette("Palette1")
 
+    def test_classifier_dictionary(self):
+        # Get the classifier dictionary of the interval log
+        classif_dict = self.gr_litho_interval_log.classifier_dictionary
+        self.assertIsInstance(classif_dict, wellcad.com.ClassifierDictionary)
+
+        # Make a copy of a well log and assign the same dictionary
+        copy_gr_log = self.borehole.add_log(self.gr_log)
+        copy_gr_log.classifier_dictionary = classif_dict
+        copied_dictionary = copy_gr_log.classifier_dictionary
+        self.assertEqual(copied_dictionary.nb_of_classifiers, classif_dict.nb_of_classifiers)
+        self.assertEqual(copied_dictionary.classifier_item(0).name, classif_dict.classifier_item(0).name)
+        self.borehole.remove_log(copy_gr_log.name)
+
+    def test_attach_classifier_dictionary(self):
+        # Copy the original well log.
+        copied_gr_log = self.borehole.add_log(self.gr_log)
+
+        # Add a classifier dictionnary to this well log.
+        new_dict = copied_gr_log.attach_classifier_dictionary(self.classifier_dict)
+        self.assertIsInstance(new_dict, wellcad.com.ClassifierDictionary)
+
+        # Delete the copied well log.
+        self.borehole.remove_log(copied_gr_log.name)
 
 if __name__ == '__main__':
     unittest.main()
