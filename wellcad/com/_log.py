@@ -2562,7 +2562,6 @@ class Log(DispatchWrapper):
         """
         self._dispatch.AttachPalette(palette_name)
 
-
     def classifier_dictionary(self):
         """ClassifierDictionary: The classifier library used by the log (Well/Mud/Interval)."""
         return ClassifierDictionary(self._dispatch.ClassifierDictionary)
@@ -2585,3 +2584,46 @@ class Log(DispatchWrapper):
             The ClassifierDictionary object
         """
         return ClassifierDictionary(self._dispatch.AttachClassifierDictionary(dictionary_name))
+      
+        def retrogradation_color(self):
+        """int: The color of the retrogradation patterns.
+
+        Colours are specified as a 32 bit integer with an ``xBGR`` structure.
+        Each of the blue (B), green (G) and red (R) components are 8 bit
+        values.
+        """
+        return self._dispatch.RetrogradationColor
+
+    @retrogradation_color.setter
+    def retrogradation_color(self, color):
+        self._dispatch.RetrogradationColor = color
+
+    @property
+    def progradation_color(self):
+        """int: The color of the progradation patterns.
+
+        Colours are specified as a 32 bit integer with an ``xBGR`` structure.
+        Each of the blue (B), green (G) and red (R) components are 8 bit
+        values.
+        """
+        return self._dispatch.ProgradationColor
+
+    @progradation_color.setter
+    def progradation_color(self, color):
+        self._dispatch.ProgradationColor = color
+
+    @property
+    def aggradation_color(self):
+        """int: The color of the aggradation patterns.
+
+        Colours are specified as a 32 bit integer with an ``xBGR`` structure.
+        Each of the blue (B), green (G) and red (R) components are 8 bit
+        values.
+        """
+        return self._dispatch.AggradationColor
+
+    @aggradation_color.setter
+    def aggradation_color(self, color):
+        self._dispatch.AggradationColor = color
+
+
