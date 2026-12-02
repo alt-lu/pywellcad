@@ -23,7 +23,8 @@ class Borehole(DispatchWrapper):
                          "NMRFluidVolumes", "ROPAverage", "SharpenRGBLog", "RetinexFilterRGBLog", 
                          "Transmissivity", "ShearWaveVelocity", "EllipseFitting", "BreakoutAutoPick",
                          "CreateLinkedLog", "DipTrend", "OverburdenPressure", "PorePressure", "HorzStressMin", "HorzStressMax",
-                         "HydrostaticPressure", "DensityEx",  "StaticYoungModulus", "DynamicYoungModulus", "TensileStrength")
+                         "HydrostaticPressure", "DensityEx",  "StaticYoungModulus", "DynamicYoungModulus", "TensileStrength",
+                         "ShearWaveVelocityEx")
 
     @property
     def name(self):
@@ -4832,3 +4833,40 @@ class Borehole(DispatchWrapper):
             A log containing the tensile strength, or None if the process failed.
         """
         return Log(self._dispatch.TensileStrength(config))
+      
+    def shear_wave_velocity_ex(self, config=None):
+        """Computes the shear wave velocity using the method and parameters specified in the configuration file.
+        This is the geomechanics workspace process. For shear wave velocity picked from full waveform sonic data, use shear_wave_velocity().
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+            [ShearWaveVelocity]
+            ; Method : one of : 0 (constant), 1 (Greenberg and Castagna, for sandstones), 2 (Brocher, for all types of rocks), 3 (Greenberg and Castagna, for shales); default = 0
+            ; OutputUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft, default : m/s
+            ; Constant : log or value (only for method 0)
+            ; ConstantUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft, default : m/s (only for method 0)
+            ; PSlowness : log or value
+            ; PSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft, default : m/s
+            ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
+
+            Method = 1
+            OutputUnit = m/s
+            Constant = 2000
+            ConstantUnit = m/s
+            PSlowness = DTCO
+            PSlownessUnit = m/s
+            TopDepth = 100
+            BottomDepth = 135
+
+        Returns
+        -------
+        Log
+            A log containing the shear wave velocity, or None if the process failed.
+        """
+        return Log(self._dispatch.ShearWaveVelocityEx(config))

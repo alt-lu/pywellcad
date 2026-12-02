@@ -363,6 +363,31 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         linked_linked_log.get_litho_bed(3).litho_code = original_litho_code
         linked_linked_log.name = "Litho"
 
+    def test_shear_wave_velocity(self):
+        # Try to compute the shear wave velocity using the constant method
+        config = "Method=0, OutputUnit=m/s, Constant=2000, ConstantUnit=m/s"
+        output_log = self.rock_mechanics.shear_wave_velocity_ex(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the shear wave velocity using the Greenberg and Castagna method (for sandstones)
+        config = "Method=1, OutputUnit=m/s, PSlowness=DTCO, PSlownessUnit=us/ft"
+        output_log = self.rock_mechanics.shear_wave_velocity_ex(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the shear wave velocity using the Brocher method
+        config = "Method=2, OutputUnit=m/s, PSlowness=DTCO, PSlownessUnit=us/ft"
+        output_log = self.rock_mechanics.shear_wave_velocity_ex(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the shear wave velocity using the Greenberg and Castagna method (for shales)
+        config = "Method=3, OutputUnit=m/s, PSlowness=DTCO, PSlownessUnit=us/ft"
+        output_log = self.rock_mechanics.shear_wave_velocity_ex(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
     def test_tensile_strength(self):
         # Try to compute the tensile strength using the constant method
         config = "Method=0, OutputUnit=psi, Constant=100, ConstantUnit=psi"
