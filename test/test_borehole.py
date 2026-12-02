@@ -363,6 +363,45 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         linked_linked_log.get_litho_bed(3).litho_code = original_litho_code
         linked_linked_log.name = "Litho"
 
+    def test_pore_pressure(self):
+        # Try to compute the pore pressure using the constant method
+        config = "Method=0, OutputUnit=psi, Constant=5000, ConstantUnit=psi"
+        output_log = self.rock_stress.pore_pressure(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_stress.remove_log(output_log.name)
+
+        # Try to compute the pore pressure using the Eaton sonic method
+        config = "Method=1, OutputUnit=psi, PSlowness=DTCO, PSlownessUnit=us/ft, OverburdenPressure=OverburdenPressure, OverburdenPressureUnit=psi, HydrostaticPressure=HydroStaticPressure, HydrostaticPressureUnit=psi, NCTSonic=NCT_S, NCTSonicUnit = us/ft, ExponentSonic=1.2, ClayIndicator=Clay, Interpolate=True"
+        output_log = self.rock_stress.pore_pressure(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_stress.remove_log(output_log.name)
+
+        # Try to compute the pore pressure using the Eaton resistivity method
+        config = "Method=2, OutputUnit=psi, Resistivity=100, ResistivityUnit=ohm.m, OverburdenPressure=OverburdenPressure, OverburdenPressureUnit=psi, HydrostaticPressure=HydroStaticPressure, HydrostaticPressureUnit=psi, NCTResistivity=100, NCTResistivityUnit=ohm.m, ExponentResistivity=1.5, ClayIndicator=Clay, Interpolate=True"
+        output_log = self.rock_stress.pore_pressure(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_stress.remove_log(output_log.name)
+        
+    def test_overbuden_pressure(self):
+        # Try to compute the overburden pressure using the constant method
+        config = "Method=0, OutputUnit=MPa, Constant=100, ConstantUnit=MPa"
+        output_log = self.rock_stress.overburden_pressure(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_stress.remove_log(output_log.name)
+
+        # Try to compute the overburden pressure using the density method
+        config = "Method=1, OutputUnit=MPa, Density=DENS_EST, DensityUnit=g/cc"
+        output_log = self.rock_stress.overburden_pressure(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_stress.remove_log(output_log.name)
+        
+    def test_dip_trend(self):
+        config = "Sensitivity=7, MinDipChange=5, MaxDepthGap=0, MinSize=4"
+        stack_log = self.survey_borehole.dip_trend("Litho", False, config)
+
+        # verify that the stacking pattern log has been created
+        self.assertIsInstance(stack_log, wellcad.com.Log)
+      
     def test_min_horz_stress(self):
         # Try to compute the minimum horizontal stress using the constant method
         config = "Method=0, OutputUnit=psi, Constant=5000, ConstantUnit=psi"
