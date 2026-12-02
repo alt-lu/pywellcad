@@ -22,7 +22,7 @@ class Borehole(DispatchWrapper):
                          "ConvertLogTo", "FilterLog", "ResampleLog", "InterpolateLog", "ElogCorrection",
                          "NMRFluidVolumes", "ROPAverage", "SharpenRGBLog", "RetinexFilterRGBLog", 
                          "Transmissivity", "ShearWaveVelocity", "EllipseFitting", "BreakoutAutoPick",
-                         "CreateLinkedLog", "HorzStressMax")
+                         "CreateLinkedLog", "DipTrend", "OverburdenPressure", "PorePressure", "HorzStressMin", "HorzStressMax")
 
     @property
     def name(self):
@@ -4382,20 +4382,198 @@ class Borehole(DispatchWrapper):
         """
         return Log(self._dispatch.CreateLinkedLog(log))
 
-    def test_min_horz_stress(self):
-        # Try to compute the minimum horizontal stress using the constant method
-        config = "Method=0, OutputUnit=psi, Constant=5000, ConstantUnit=psi"
-        output_log = self.rock_stress.min_horz_stress(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_stress.remove_log(output_log.name)
+    def overburden_pressure(self, config=None):
+        """Computes the overburden pressure using the method and parameters specified in the configuration file.
 
-        # Try to compute the minimum horizontal stress using the poro-elastic method
-        config = "Method=1, OutputUnit=psi, VerticalPressure=OverburdenPressure, VerticalPressureUnit=psi, PorePressure=PP, PorePressureUnit=psi, YoungModulus=E_DYN, YoungModulusUnit=psi, PoissonRatio=POISSON_DYN, BiotCoefficient=Biot, StrainMin=0.00015, StrainMax=0.00005"
-        output_log = self.rock_stress.min_horz_stress(config)
-        self.assertIsInstance(output_log, wellcad.com.Log)
-        self.rock_stress.remove_log(output_log.name)
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
 
+             .. code-block:: ini
 
+            [OverburdenPressure]
+            ; Method : one of : 0 (constant), 1 (density); default = 0
+            ; OutputUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; Constant : log or value
+            ; ConstantUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; Density : log or value
+            ; DensityUnit : one of : g/cc, g/cm3, kg/m3, lb/ft3, lb/in3, lb/gal, kg/l
+            ; TVD : log, or measured depth if not specified; the unit comes directly from the log
+            ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
+
+            Method = 1
+            OutputUnit = MPa
+            Constant = 100
+            ConstantUnit = MPa
+            Density = 2.5
+            DensityUnit = g/cc
+            TVD = TVD
+            TopDepth = 100
+            BottomDepth = 135
+            
+        Returns
+        -------
+        Log
+            A log containing the overburden pressure, or None if the process failed
+        """
+        return Log(self._dispatch.OverburdenPressure(config))
+      
+    def dip_trend(self, log=None, prompt_user=None, config=None):
+        """Detects the dip trends in a structure log.
+
+        Parameters
+        ----------
+        log : int or str, optional
+            Zero based index or title of the structure log.
+            If not provided, the process returns None.
+        prompt_user : bool, optional
+            Whether dialog boxes are displayed to interact with the user.
+            If set to ``False`` the processing parameters will be retrieved from the specified
+            configuration.  If no configuration has been specified, default values will be used.
+            Default is True.
+        config : str, optional
+            Path and name of the configuration file or a parameter string.  The configuration file
+            or string can contain the following options:
+
+            .. code-block:: ini
+
+                [DipTrend]
+                ; Sensitivity: float, between 1 and 9
+                ; MinDipChange: float, in degree
+                ; MaxDepthGap: float, in meter
+                ; MinSize: integer
+
+                Sensitivity = 7.0
+                MinDipChange = 5.0
+                MaxDepthGap = 0.0
+                MinSize = 4
+
+        Returns
+        -------
+        Log
+            A stacking pattern log containing the different trends. The fractures in the input log will also receive a new attribute corresponding to the type of trend they belong to.
+        """
+
+        return Log(self._dispatch.DipTrend(log, prompt_user, config))
+
+    def pore_pressure(self, config=None):
+        """Computes the pore pressure using the method and parameters specified in the configuration.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+            [PorePressure]
+            ; method : one of : 0 (constant), 1 (Eaton (Sonic)), 2 (Eaton (Resistivity)); default = 1
+            ; OutputUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; Constant : log or value
+            ; ConstantUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; PSlowness : log or value
+            ; PSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft
+            ; Resistivity : log or value
+            ; ResistivityUnit : one of : ohm.m, ohm.ft, ohmm
+            ; OverburdenPressure : log or value
+            ; OverburdenPressureUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; HydrostaticPressure : log or value
+            ; HydrostaticPressureUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; NCTSonic : log or value
+            ; NCTSonicUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft
+            ; NCTResistivity : log or value
+            ; NCTResistivityUnit : one of : ohm.m, ohm.ft, ohmm
+            ; ExponentSonic : value
+            ; ExponentResistivity : value
+            ; ClayIndicator : log
+            ; Interpolate : bool
+            ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
+
+            Method = 1
+            OutputUnit = MPa
+            Constant = 100
+            ConstantUnit = MPa
+            PSlowness = 2000
+            PSlownessUnit = m/s
+            Resistivity = 100
+            ResistivityUnit = ohm.m
+            OverburdenPressure = OverburdenPressure
+            OverburdenPressureUnit = psi
+            HydrostaticPressure = HydroStaticPressure
+            HydrostaticPressureUnit = psi
+            NCTSonic = 2000
+            NCTSonicUnit = m/s
+            NCTResistivity = 100
+            NCTResistivityUnit = ohm.m
+            ExponentSonic = 1.2
+            ExponentResistivity = 1.2
+            ClayIndicator = Clay
+            Interpolate = True
+            TopDepth = 100
+            BottomDepth = 135
+
+        Returns
+        -------
+        Log
+            A log containing the pore pressure, or None if the process failed.
+        """
+        return Log(self._dispatch.PorePressure(config))
+      
+    def min_horz_stress(self, config=None):
+        """Computes the minimum horizontal stress using the method and parameters specified in the configuration.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+            [MinimumHorizontalStress]
+            ; Method : one of : 0 (constant), 1 (poro-elastic); default = 1
+            ; OutputUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; Constant : log or value
+            ; ConstantUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; VerticalPressure : log or value
+            ; VerticalPressureUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; PorePressure : log or value
+            ; PorePressureUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; YoungModulus : log or value
+            ; YoungModulusUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; PoissonRatio : log or value
+            ; BiotCoefficient : log or value
+            ; StrainMax : value
+            ; StrainMin : value
+            ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
+
+            Method = 1
+            OutputUnit = psi
+            Constant = 5000
+            ConstantUnit = psi
+            VerticalPressure = 5000
+            VerticalPressureUnit = psi
+            PorePressure = 5000
+            PorePressureUnit = psi
+            YoungModulus = 10000000
+            YoungModulusUnit = psi
+            PoissonRatio = 0.3
+            BiotCoefficient = 0.25
+            StrainMin = 0.00005
+            StrainMax = 0.00015
+            TopDepth = 100
+            BottomDepth = 135
+
+        Returns
+        -------
+        Log
+            A log containing the minimum horizontal stress, or None if the process failed.
+        """
+        return Log(self._dispatch.HorzStressMin(config))
+      
     def max_horz_stress(self, config=None):
         """Computes the maximum horizontal stress using the method and parameters specified in the configuration.
 
