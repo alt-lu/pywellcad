@@ -878,6 +878,10 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.stacking_pattern_log.remove_stack_item(0)
         self.stacking_pattern_log.remove_stack_item_at_depth(15.0)
 
+    def test_get_attribute_dictionary(self):
+        attrib_name = self.structure_log.get_attribute_name(0)
+        attrib_dict = self.structure_log.get_attribute_dictionary(attrib_name)
+        self.assertIsInstance(attrib_dict, wellcad.com.AttributeDictionary)
 
 if __name__ == '__main__':
     unittest.main()
