@@ -363,6 +363,22 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         linked_linked_log.get_litho_bed(3).litho_code = original_litho_code
         linked_linked_log.name = "Litho"
 
+    def test_biot(self):
+        configs = [
+            "Method=0, ConstantOrLog=0.2",                                                                  # constant
+            "Method=1, SSlowness=DTSM, SSlownessUnit=us/ft, Porosity=0.3, FluidDensity=1, FluidDensityUnit=g/cc, "
+            "MatrixSSlowness=2000, MatrixSSlownessUnit=m/s, MatrixDensity=2.7, MatrixDensityUnit=g/cc",     # Zimmerman
+            "Method=3, Porosity=0.3",                                                                       # Jizba
+            "Method=4, Porosity=0.3",                                                                       # Krief
+            "Method=5, Porosity=0.3",                                                                       # Lee
+        ]
+        for config in configs:
+            with self.subTest(config=config):
+                output_log = self.rock_mechanics.biot(config)
+                self.assertIsNotNone(output_log)
+                self.assertIsInstance(output_log, wellcad.com.Log)
+                self.rock_mechanics.remove_log(output_log.name)
+                
     def test_bulk_modulus(self):
         # Try to compute the bulk modulus using the constant method
         config = "Method=0, OutputUnit=GPa, ConstantOrLog=0.2, ConstantUnit=GPa"

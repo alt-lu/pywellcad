@@ -25,7 +25,7 @@ class Borehole(DispatchWrapper):
                          "CreateLinkedLog", "DipTrend", "OverburdenPressure", "PorePressure", "HorzStressMin", "HorzStressMax",
                          "HydrostaticPressure", "DensityEx",  "StaticYoungModulus", "DynamicYoungModulus", "TensileStrength",
                          "ShearWaveVelocityEx", "ShearModulus", "DynamicPoissonRatio", "FrictionAngle", "CompWaveVelocity", 
-                         "BulkModulus")
+                         "BulkModulus", "Biot")
 
     @property
     def name(self):
@@ -5067,3 +5067,49 @@ class Borehole(DispatchWrapper):
         """
         return Log(self._dispatch.BulkModulus(config))
 
+    def biot(self, config=None):
+        """Computes the biot coefficient using the method and parameters specified in the configuration file.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+                [Biot]
+                ; Method : one of : 0 (constant), 1 (Zimmerman, for porous rocks), 3 (Jizba, for sandstones), 4 (Krief, for porous rocks), 5 (Lee, for unconsolidated rocks); default = 0
+                ; (2 is not supported)
+                ; ConstantOrLog : log name or value, between 0 and 1 (Method 0); default = 0
+                ; Porosity : log name or value, as a fraction (Methods 1, 3, 4, 5); default = 0.2
+                ; SSlowness : log name or value (Method 1); default = 2000
+                ; SSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft; default = m/s
+                ; MatrixSSlowness : log name or value (Method 1); default = 2000
+                ; MatrixSSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft; default = m/s
+                ; FluidDensity : log name or value (Method 1); default = 1
+                ; FluidDensityUnit : one of : g/cc, g/cm3, kg/m3, lb/ft3, lb/in3, lb/gal, kg/l; default = g/cc
+                ; MatrixDensity : log name or value (Method 1); default = 2.7
+                ; MatrixDensityUnit : one of : g/cc, g/cm3, kg/m3, lb/ft3, lb/in3, lb/gal, kg/l; default = g/cc
+                ; TopDepth and BottomDepth: depth range. If equal, the full depth range is considered
+
+                Method = 1
+                Constant = 0.2
+                SSlowness = 2000
+                SSlownessUnit = m/s
+                Porosity = 0.3
+                FluidDensityUnit = g/cc
+                FluidDensity = 1
+                MatrixSSlownessUnit = m/s
+                MatrixSSlowness = 2000
+                MatrixDensityUnit = g/cc
+                MatrixDensity = 2.7
+                TopDepth = 100
+                BottomDepth = 135
+
+        Returns
+        -------
+        Log
+            A log containing the biot coefficient (no unit, between 0 and 1), or None if the process failed.
+        """
+        return Log(self._dispatch.Biot(config))
