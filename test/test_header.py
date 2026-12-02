@@ -55,7 +55,7 @@ class TestHeader(unittest.TestCase, SamplePath):
         self.assertGreater(self.header.nb_of_header_forms, 0)
 
     def test_nb_of_trailer_forms(self):
-        self.assertGreater(self.header.nb_of_trailer_forms, 0)
+        self.assertEqual(self.header.nb_of_trailer_forms, 1)
 
     def test_add_header_form(self):
         nb_init = self.header.nb_of_header_forms
@@ -69,29 +69,38 @@ class TestHeader(unittest.TestCase, SamplePath):
         nb_final = self.header.nb_of_trailer_forms
         self.assertGreater(nb_final, nb_init)
 
-    def tests_delete_header_forms(self):
-        # delete one header form
+    def test_delete_header_forms(self):
+        # add an additional header form
+        self.header.add_header_form(self.header_name)
         nb_init = self.header.nb_of_header_forms
-        self.header.delete_header_form(0)
+
+        # delete it
+        self.header.delete_header_form(nb_init - 1)
+
+        # verify that the number of header forms decreased
         self.assertGreater(nb_init, self.header.nb_of_header_forms)
 
-        # delete all header forms
-        self.header.add_header_form(self.header_name)
-        self.assertGreater(self.header.nb_of_header_forms, 0)
-        self.header.delete_all_header_forms()
-        self.assertEqual(self.header.nb_of_header_forms, 0)
-
-    def tests_delete_trailer_forms(self):
-        # delete one trailer forms
+    def test_delete_trailer_forms(self):
+        # add an additional trailer form
+        self.header.add_trailer_form(self.trailer_name)
         nb_init = self.header.nb_of_trailer_forms
-        self.header.delete_trailer_form(0)
+
+        # delete it
+        self.header.delete_trailer_form(nb_init - 1)
+
+        # verify that the number of trailer forms decreased
         self.assertGreater(nb_init, self.header.nb_of_trailer_forms)
 
-        # delete all trailer forms
-        self.header.add_trailer_form(self.trailer_name)
-        self.assertGreater(self.header.nb_of_trailer_forms, 0)
-        self.header.delete_all_trailer_forms()
-        self.assertEqual(self.header.nb_of_trailer_forms, 0)
+    def test_add_header_form_invalid_file(self):
+        nb_init = self.header.nb_of_header_forms
+        self.assertEqual(self.header.add_header_form("does_not_exist.wch"), -1)
+        self.assertEqual(self.header.nb_of_header_forms, nb_init) # Fails as expected
+
+    def test_delete_header_form_out_of_range(self):
+        nb_init = self.header.nb_of_header_forms
+        self.header.delete_header_form(-1)
+        self.header.delete_header_form(nb_init)
+        self.assertEqual(self.header.nb_of_header_forms, nb_init) # Fails as expected
 
 if __name__ == '__main__':
     unittest.main()

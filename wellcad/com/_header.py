@@ -141,7 +141,7 @@ class Header(DispatchWrapper):
         Returns
         -------
         int
-            The ID of the last header form.
+            Zero based index of the added form, or -1 if the file could not be loaded or the design cannot be modified.
         """
         return self._dispatch.AddHeaderForm(filename)
 
@@ -156,7 +156,7 @@ class Header(DispatchWrapper):
         Returns
         -------
         int
-            The ID of the last trailer form.
+            Zero based index of the added form, or -1 if the file could not be loaded or the design cannot be modified.
         """
         return self._dispatch.AddTrailerForm(filename)
 
@@ -165,20 +165,20 @@ class Header(DispatchWrapper):
 
         Parameters
         ----------
-        index : index
+        index : int
             Index of the header form to delete.
         """
         self._dispatch.DeleteHeaderForm(index)
 
-    def delete_trailer_form(self, filename):
+    def delete_trailer_form(self, index):
         """Delete the trailer form positioned at the index.
 
         Parameters
         ----------
-        index : index
+        index : int
             Index of the trailer form to delete.
         """
-        self._dispatch.DeleteTrailerForm(filename)
+        self._dispatch.DeleteTrailerForm(index)
 
     def delete_all_header_forms(self):
         """Delete all header forms."""
