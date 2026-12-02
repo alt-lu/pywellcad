@@ -363,6 +363,43 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         linked_linked_log.get_litho_bed(3).litho_code = original_litho_code
         linked_linked_log.name = "Litho"
 
+    def test_dynamic_poisson_ratio(self):
+        # Try to compute the dynamic poisson ratio using the constant method
+        config = "Method=0, Constant = 0.5"
+        output_log = self.rock_mechanics.dynamic_poisson_ratio(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the dynamic poisson ratio using the classic slowness method
+        config = "Method=1, PSlowness=DTCO, PSlownessUnit=us/ft, SSlowness=DTSM, SSlownessUnit=us/ft"
+        output_log = self.rock_mechanics.dynamic_poisson_ratio(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the dynamic poisson ratio using the Abbas method
+        config = "Method=2, PSlowness=DTCO, PSlownessUnit=us/ft"
+        output_log = self.rock_mechanics.dynamic_poisson_ratio(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the dynamic poisson ratio using the Khandelwal method
+        config = "Method=3, PSlowness=DTCO, PSlownessUnit=us/ft"
+        output_log = self.rock_mechanics.dynamic_poisson_ratio(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the dynamic poisson ratio using the Edimann method
+        config = "Method=4, Porosity=0.3"
+        output_log = self.rock_mechanics.dynamic_poisson_ratio(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the dynamic poisson ratio using the Yale and Jamieson method
+        config = "Method=5, Porosity=0.3"
+        output_log = self.rock_mechanics.dynamic_poisson_ratio(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
     def test_shear_modulus(self):
         # Try to compute the shear modulus using the constant method
         config = "Method=0, OutputUnit=GPa, Constant=5, ConstantUnit=GPa"

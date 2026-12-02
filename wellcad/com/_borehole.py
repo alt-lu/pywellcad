@@ -24,7 +24,7 @@ class Borehole(DispatchWrapper):
                          "Transmissivity", "ShearWaveVelocity", "EllipseFitting", "BreakoutAutoPick",
                          "CreateLinkedLog", "DipTrend", "OverburdenPressure", "PorePressure", "HorzStressMin", "HorzStressMax",
                          "HydrostaticPressure", "DensityEx",  "StaticYoungModulus", "DynamicYoungModulus", "TensileStrength",
-                         "ShearWaveVelocityEx", "ShearModulus")
+                         "ShearWaveVelocityEx", "ShearModulus", "DynamicPoissonRatio")
 
     @property
     def name(self):
@@ -4914,3 +4914,39 @@ class Borehole(DispatchWrapper):
             A log containing the shear modulus, or None if the process failed.
         """
         return Log(self._dispatch.ShearModulus(config))
+      
+    def dynamic_poisson_ratio(self, config=None):
+        """Computes the dynamic poisson ratio using the method and parameters specified in the configuration file.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+                [DynamicPoissonRatio]
+                ; Method : one of : 0 (constant), 1 (slowness, for all rocks), 2 (Abbas, for shales), 3 (Khandelwal, for all rocks), 4 (Edimann, for sandstones), 5 (Yale and Jamieson, for carbonates); default = 1
+                ; Constant : log name or value, no unit (Method 0)
+                ; PSlowness : log name or value (Methods 1 to 3); default = 300
+                ; PSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft; default = us/ft
+                ; SSlowness : log name or value (Method 1); default = 500
+                ; SSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft; default = us/ft
+                ; Porosity : log name or value, as a fraction (Methods 4 and 5); default = 0.2
+                ; TopDepth and BottomDepth: depth range. If equal, the full depth range is considered
+
+                Method = 1
+                Constant = 0.2
+                PSlowness = P Slowness
+                PSlownessUnit = us/ft
+                SSlowness = S Slowness
+                SSlownessUnit = us/ft
+                Porosity = 0.3
+
+        Returns
+        -------
+        Log
+            A log containing the dynamic poisson ratio, or None if the process failed.
+        """
+        return Log(self._dispatch.DynamicPoissonRatio(config))
