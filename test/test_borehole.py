@@ -362,5 +362,12 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         linked_linked_log.get_litho_bed(3).litho_code = original_litho_code
         linked_linked_log.name = "Litho"
 
+    def test_d_exponent(self):
+        nb_of_logs = self.rop_borehole.nb_of_logs
+        config = "RotarySpeed=100, RotarySpeedUnit=rpm, WOB=10000, WOBUnit=lb, BitDiameter=10, BitDiameterUnit=inch"
+        d_exponent_log = self.rop_borehole.d_exponent("ROP", False, config)
+        self.assertGreater(self.rop_borehole.nb_of_logs, nb_of_logs)
+        self.assertIsInstance(d_exponent_log,  wellcad.com.Log)
+
 if __name__ == '__main__':
     unittest.main()
