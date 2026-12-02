@@ -362,6 +362,25 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         linked_linked_log.get_litho_bed(3).litho_code = original_litho_code
         linked_linked_log.name = "Litho"
 
+    def test_density(self):
+        # Try to compute the density using the constant method
+        config = "Method=0, OutputUnit=g/cc, Constant=2.5, ConstantUnit=g/cc"
+        output_log = self.rock_stress.density(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_stress.remove_log(output_log.name)
+
+        # Try to compute the density using the Gardner method
+        config = "Method=1, OutputUnit=g/cc, PSlowness=DTCO, PSlownessUnit=us/ft, VelocityFactor=0.23, VelocityExponent=0.25"
+        output_log = self.rock_stress.density(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_stress.remove_log(output_log.name)
+
+        # Try to compute the density using the extrapolation method
+        config = "Method=2, OutputUnit=g/cc, ExtrapolationMethod=Polynomial, DensityAtTop=2.0, BackwardDepth=1000"
+        output_log = self.rock_stress.density(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_stress.remove_log(output_log.name)
+
     def test_hydrostatic_pressure(self):
         # Try to compute the hydrostatic pressure using the constant method
         config = "Method=0, OutputUnit=psi, Constant=5000, ConstantUnit=psi"
