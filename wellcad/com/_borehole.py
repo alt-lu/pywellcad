@@ -4384,7 +4384,7 @@ class Borehole(DispatchWrapper):
 
     @property
     def snap_grid(self):
-        """BOOL: Specifies whether the snap grid is enabled or not."""
+        """bool: Specifies whether the snap grid is enabled or not."""
         return self._dispatch.SnapGrid
 
     @snap_grid.setter

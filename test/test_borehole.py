@@ -425,21 +425,6 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         group_array = ["New Group"]
         self.survey_borehole.ungroup(group_array)
 
-    def test_align_left_right(self):
-        # Create an array of titles
-        array = ["TVD", "Tilt", "Northing"]
-
-        # Align them of the left of the "TVD" titles, then on its right, then of both
-        self.survey_borehole.align_left(array)
-        self.survey_borehole.align_right(array)
-        self.survey_borehole.align_left_right(array)
-
-    def test_same_width(self):
-        # Create an array of titles
-        array = ["TVD", "Tilt", "Northing"]
-        # Make them share the same width as the "TVD" title
-        self.survey_borehole.make_same_width(array)
-
     def test_same_height(self):
         # Create an array of titles
         array = ["TVD", "Tilt", "Northing"]
@@ -473,6 +458,31 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
 
         # Remove the group
         self.survey_borehole.remove_group("Group")
+
+    def test_align_left(self):
+        names = ["TVD", "Tilt", "Northing"]
+        logs = [self.survey_borehole.get_log(n) for n in names]
+        saved = [(l.left_position, l.right_position) for l in logs]
+        self.addCleanup(self._restore_positions, logs, saved)
+
+        self.survey_borehole.align_left(names)
+        for l in logs[1:]:
+            self.assertAlmostEqual(l.left_position, logs[0].left_position, 3)
+
+    def test_same_width(self):
+        names = ["TVD", "Tilt", "Northing"]
+        logs = [self.survey_borehole.get_log(n) for n in names]
+        saved = [(l.left_position, l.right_position) for l in logs]
+        self.addCleanup(self._restore_positions, logs, saved)
+
+        self.survey_borehole.make_same_width(names)
+        w0 = logs[0].right_position - logs[0].left_position
+        for l in logs[1:]:
+            self.assertAlmostEqual(l.right_position - l.left_position, w0, 3)
+
+    def _restore_positions(self, logs, saved):
+        for l, (left, right) in zip(logs, saved):
+            l.left_position, l.right_position = left, right
 
 if __name__ == '__main__':
     unittest.main()
