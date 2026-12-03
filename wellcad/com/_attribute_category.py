@@ -28,10 +28,10 @@ class AttributeCategory(DispatchWrapper):
 
     @property
     def body_style(self):
-        """int: The index corresponding to the style of the tadpole's body.
+        """int: The index corresponding to the style of the tadpole's body. Values outside 1-6 will be replaced by 1 (Circle).
         * 1: Circle
-        * 2: Lozange
-        * 3: Square
+        * 2: Square
+        * 3: Lozange
         * 4: Triangle
         * 5: Breakout
         * 6: Star
@@ -44,7 +44,7 @@ class AttributeCategory(DispatchWrapper):
 
     @property
     def body_size(self):
-        """int: The index corresponding to the size of the body.
+        """int: The index corresponding to the size of the body. Any other value will be ignored.
         3 options:
         * 0: Small body
         * 1: Medium body
@@ -58,7 +58,7 @@ class AttributeCategory(DispatchWrapper):
 
     @property
     def tail_style(self):
-        """int: The index corresponding to the style of the tadpole's tail.
+        """int: The index corresponding to the style of the tadpole's tail. Any other value will be replacde by 0 (flat).
         * 0: Flat
         * 1: Curved
         * 2: Incomplete
@@ -72,7 +72,7 @@ class AttributeCategory(DispatchWrapper):
 
     @property
     def tail_size(self):
-        """int: The index corresponding to the size of the tadpole's tail.
+        """int: The index corresponding to the size of the tadpole's tail. Any other value will be replaced by 3 (big).
         * 0: No tail
         * 1: Small tail
         * 2: Medium tail
@@ -114,7 +114,7 @@ class AttributeCategory(DispatchWrapper):
 
     @property
     def sine_style(self):
-        """int: The index corresponding to the style of the sinusoid.
+        """int: The index corresponding to the style of the sinusoid. Any other value will be replaced by 0 (solid).
         * 0: Solid
         * 1: Dashed
         * 2: Dot

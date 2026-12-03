@@ -2359,5 +2359,16 @@ class Log(DispatchWrapper):
         self._dispatch.AllowViewLogHistory(export, password)
 
     def get_attribute_dictionary(self, name):
-        """CFracDatabase: The dictionary of the selected attribute."""
+        """The dictionary of the attribute.
+
+        Parameters
+        ----------
+        name : str
+            The name of the attribute.
+
+        Returns
+        -------
+        AttributeDictionary or None
+            The AttributeDictionary for the corresponding attribute name, or None if the process failed.
+        """
         return AttributeDictionary(self._dispatch.GetAttributeDictionary(name))

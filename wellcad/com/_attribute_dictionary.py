@@ -40,7 +40,7 @@ class AttributeDictionary(DispatchWrapper):
         Returns
         -------
         bool
-            True if successful, False otherwise.
+            True if a category with this code exists. False otherwise.
         """
         return self._dispatch.IsCategory(code)
 
@@ -66,10 +66,10 @@ class AttributeDictionary(DispatchWrapper):
         * Body color = black
         * Body size = small
         * Tail style = flat
-        * Tail size = long
+        * Tail size = big
         * Tail color = black
-        * Sinus pen style = solid
-        * Sinus pen width = 0.1 mm
+        * Sine pen style = solid
+        * Sine pen width = 0.1 mm
 
         Returns
         -------
@@ -88,7 +88,7 @@ class AttributeDictionary(DispatchWrapper):
 
         Returns
         -------
-        BOOL
+        bool
             Whether the targeted category has been deleted or not.
         """
         return self._dispatch.RemoveCategory(index_or_code)

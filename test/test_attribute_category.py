@@ -12,8 +12,8 @@ class TestAttributeCategory(unittest.TestCase, ExtraAsserts, SamplePath):
         cls.sample_path = cls._find_sample_path()
         cls.borehole = cls.app.open_borehole(str(cls.sample_path / "FMI and Net Sand Estimation.wcl"))
         cls.structure_log = cls.borehole.get_log("Structure")
-        cls.dict = cls.structure_log.get_attribute_dictionary("Type")
-        cls.category = cls.dict.attribute_category("0 - Joint")
+        cls.dictionary = cls.structure_log.get_attribute_dictionary("Type")
+        cls.category = cls.dictionary.attribute_category("0 - Joint")
 
     @classmethod
     def tearDownClass(cls):
@@ -27,7 +27,7 @@ class TestAttributeCategory(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.category.description, "Joint")
         self.category.description = "new descr"
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.category.description, "Joint")
+        self.assertEqual(self.category.description, "new descr")
         self.category.description = "Joint"
 
     def test_body_style(self):
@@ -35,7 +35,7 @@ class TestAttributeCategory(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.category.body_style, 1)
         self.category.body_style = 4
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.category.body_style, 1)
+        self.assertEqual(self.category.body_style, 4)
         self.category.body_style = 1
 
     def test_body_size(self):
@@ -43,7 +43,7 @@ class TestAttributeCategory(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.category.body_size, 0)
         self.category.body_size = 2
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.category.body_size, 0)
+        self.assertEqual(self.category.body_size, 2)
         self.category.body_size = 0
 
     def test_tail_style(self):
@@ -51,7 +51,7 @@ class TestAttributeCategory(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.category.tail_style, 0)
         self.category.tail_style = 1
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.category.tail_style, 0)
+        self.assertEqual(self.category.tail_style, 1)
         self.category.tail_style = 0
 
     def test_tail_size(self):
@@ -59,7 +59,7 @@ class TestAttributeCategory(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.category.tail_size, 3)
         self.category.tail_size = 2
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.category.tail_size, 3)
+        self.assertEqual(self.category.tail_size, 2)
         self.category.tail_size = 3
 
     def test_tail_color(self):
@@ -67,7 +67,7 @@ class TestAttributeCategory(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.category.tail_color, 0)
         self.category.tail_color = 0x0000ff
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.category.tail_color, 0)
+        self.assertEqual(self.category.tail_color, 0x0000ff)
         self.category.tail_color = 0
 
     def test_color(self):
@@ -76,7 +76,7 @@ class TestAttributeCategory(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.category.color, init_color)
         self.category.color = 0x00ff00
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.category.color, init_color)
+        self.assertEqual(self.category.color, 0x00ff00)
         self.category.color = init_color
 
     def test_sine_style(self):
@@ -84,7 +84,7 @@ class TestAttributeCategory(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.category.sine_style, 0)
         self.category.sine_style = 2
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.category.sine_style, 0)
+        self.assertEqual(self.category.sine_style, 2)
         self.category.sine_style = 0
 
     def test_sine_width(self):
@@ -92,7 +92,7 @@ class TestAttributeCategory(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.category.sine_width, 1)
         self.category.sine_width = 5
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.category.sine_width, 1)
+        self.assertEqual(self.category.sine_width, 5)
         self.category.sine_width = 1
 
 
