@@ -904,7 +904,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.log_3d.display_structure_aperture, True)
         self.log_3d.display_structure_aperture = False
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.log_3d.display_structure_aperture, True)
+        self.assertFalse(self.log_3d.display_structure_aperture)
         self.log_3d.display_structure_aperture = True
 
     def test_projection_type(self):
@@ -912,7 +912,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.log_3d.projection_type, 2)
         self.log_3d.projection_type = 1
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.log_3d.projection_type, 2)
+        self.assertEqual(self.log_3d.projection_type, 1)
         self.log_3d.projection_type = 2
 
     def test_frame_type(self):
@@ -920,7 +920,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.log_3d.frame_type, 0)
         self.log_3d.frame_type = 1
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.log_3d.frame_type, 0)
+        self.assertEqual(self.log_3d.frame_type, 1)
         self.log_3d.frame_type = 0
 
     def test_min_cylinder_faces(self):
@@ -928,16 +928,15 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.log_3d.min_cylinder_faces, 36)
         self.log_3d.min_cylinder_faces = 72
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.log_3d.min_cylinder_faces, 36)
+        self.assertEqual(self.log_3d.min_cylinder_faces, 72)
         self.log_3d.min_cylinder_faces = 36
 
     def test_ambient_intensity(self):
-        # verify that the property is initially set to 0.2, then set it to 0.5
+        # get the initial value of this property, then set it to 0.5
         intensity = self.log_3d.ambient_intensity
-        self.assertEqual(self.log_3d.ambient_intensity, intensity)
-        self.log_3d.ambient_intensity = 0.5
+        self.log_3d.ambient_intensity = 50
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.log_3d.ambient_intensity, intensity)
+        self.assertEqual(self.log_3d.ambient_intensity, 50)
         self.log_3d.ambient_intensity = intensity
 
     def test_spot_intensity(self):
@@ -945,7 +944,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.log_3d.spot_intensity, 100)
         self.log_3d.spot_intensity = 70
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.log_3d.spot_intensity, 100)
+        self.assertEqual(self.log_3d.spot_intensity, 70)
         self.log_3d.spot_intensity = 100
 
     def test_spot_vert_pos(self):
@@ -953,16 +952,15 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.log_3d.spot_vert_pos, 106)
         self.log_3d.spot_vert_pos = 130
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.log_3d.spot_vert_pos, 106)
+        self.assertEqual(self.log_3d.spot_vert_pos, 130)
         self.log_3d.spot_vert_pos = 106
 
     def test_view_angle(self):
         # verify that the property is initially set to 343, then set it to 200
         angle = self.log_3d.view_angle
-        self.assertEqual(self.log_3d.view_angle, angle)
         self.log_3d.view_angle = 200
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.log_3d.view_angle, angle)
+        self.assertEqual(self.log_3d.view_angle, 200)
         self.log_3d.view_angle = angle
 
     def test_caliper_low(self):
@@ -970,7 +968,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.log_3d.caliper_low, 0)
         self.log_3d.caliper_low = 5
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.log_3d.caliper_low, 0)
+        self.assertEqual(self.log_3d.caliper_low, 5)
         self.log_3d.caliper_low = 0
 
     def test_caliper_high(self):
@@ -978,7 +976,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.log_3d.caliper_high, 20)
         self.log_3d.caliper_high = 15
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.log_3d.caliper_high, 20)
+        self.assertEqual(self.log_3d.caliper_high, 15)
         self.log_3d.caliper_high = 20
 
 if __name__ == '__main__':

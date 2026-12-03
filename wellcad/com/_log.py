@@ -2377,7 +2377,7 @@ class Log(DispatchWrapper):
 
     @property
     def display_structure_aperture(self):
-        """BOOL: Specifies if the aperture of the structures is displayed on the 3D Log."""
+        """bool: Specifies if the aperture of the structures is displayed on the 3D Log."""
         return self._dispatch.DisplayStructureAperture
 
     @display_structure_aperture.setter
@@ -2421,7 +2421,7 @@ class Log(DispatchWrapper):
 
     @property
     def ambient_intensity(self):
-        """float: The intensity of the ambient light, between 0 and 1."""
+        """float: The intensity of the ambient light, between 0 and 100."""
         return self._dispatch.AmbientIntensity
 
     @ambient_intensity.setter
@@ -2430,7 +2430,7 @@ class Log(DispatchWrapper):
 
     @property
     def spot_intensity(self):
-        """float: The intensity of the spotlight."""
+        """float: The intensity of the spotlight. Between 0 and 100."""
         return self._dispatch.SpotIntensity
 
     @spot_intensity.setter
