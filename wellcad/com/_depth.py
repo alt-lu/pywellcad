@@ -243,7 +243,7 @@ class Depth(DispatchWrapper):
 
     @property
     def time_format(self):
-        """int: The index of the date format.
+        """int: The index of the time format.
         0: Date not displayed
         1: HH:MM:SS (default format)
         2: HH:MM:SS.0
@@ -307,7 +307,7 @@ class Depth(DispatchWrapper):
 
     @property
     def ticks_position(self):
-        """int: The index corresponding to the position of the ticks. Ticks are little extensions of the depth grid lines into the depth column.
+        """int: The index corresponding to the position of the ticks. Ticks are little extensions of the depth grid lines into the depth column. Values other than 0, 1, 2 and 3 are ignored.
         0: None
         1: Left
         2: Right
@@ -367,7 +367,7 @@ class Depth(DispatchWrapper):
 
     @property
     def maj_grid_color(self):
-        """int: The background color of the major vertical grid.
+        """int: The color of the major horizontal grid lines.
 
         Colours are specified as a 32 bit integer with an ``xBGR`` structure.
         Each of the blue (B), green (G) and red (R) components are 8 bit
@@ -381,7 +381,7 @@ class Depth(DispatchWrapper):
 
     @property
     def min_grid_color(self):
-        """int: The background color of the minor vertical grids.
+        """int: The color of the minor horizontal grid lines.
 
         Colours are specified as a 32 bit integer with an ``xBGR`` structure.
         Each of the blue (B), green (G) and red (R) components are 8 bit

@@ -112,7 +112,7 @@ class TestDepth(unittest.TestCase, SamplePath, ExtraAsserts):
         self.assertEqual(self.depth.scale_reversed, False)
         self.depth.scale_reversed = True
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.depth.scale_reversed, False)
+        self.assertEqual(self.depth.scale_reversed, True)
         self.depth.scale_reversed = False
 
     def test_paper_scale_unit(self):
@@ -120,7 +120,7 @@ class TestDepth(unittest.TestCase, SamplePath, ExtraAsserts):
         self.assertEqual(self.depth.paper_scale_unit, 0)
         self.depth.paper_scale_unit = 2
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.depth.paper_scale_unit, 0)
+        self.assertEqual(self.depth.paper_scale_unit, 2)
         self.depth.paper_scale_unit = 0
 
     def test_data_scale_unit(self):
@@ -136,7 +136,7 @@ class TestDepth(unittest.TestCase, SamplePath, ExtraAsserts):
         self.assertEqual(self.depth.data_scale_unit, 8)
         self.depth.data_scale_unit = 7
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.depth.data_scale_unit, 8)
+        self.assertEqual(self.depth.data_scale_unit, 7)
         self.depth.data_scale_unit = 8
 
         # return to the original depth scale by selecting the meter unit
@@ -147,17 +147,17 @@ class TestDepth(unittest.TestCase, SamplePath, ExtraAsserts):
         self.assertEqual(self.depth.background_style, 1)
         self.depth.background_style = 0
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.depth.background_style, 1)
+        self.assertEqual(self.depth.background_style, 0)
         self.depth.background_style = 1
 
     def test_date_format(self):
         # select date/time scale (4)
-        self.depth.log_unit = 4
+        self.depth.unit = 4
         # verify that the date format index is set to 1 (DD/MM/YY), then set it to 4 (DD-MMM-YYYY)
         self.assertEqual(self.depth.date_format, 1)
         self.depth.date_format = 4
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.depth.date_format, 1)
+        self.assertEqual(self.depth.date_format, 4)
         self.depth.date_format = 1
         # return to the original depth scale by selecting the meter unit
         self.depth.unit = 0
@@ -169,7 +169,7 @@ class TestDepth(unittest.TestCase, SamplePath, ExtraAsserts):
         self.assertEqual(self.depth.date_stamp, 0)
         self.depth.date_stamp = 2
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.depth.date_stamp, 0)
+        self.assertEqual(self.depth.date_stamp, 2)
         self.depth.date_stamp = 0
         # return to the original depth scale by selecting the meter unit
         self.depth.unit = 0
@@ -181,7 +181,7 @@ class TestDepth(unittest.TestCase, SamplePath, ExtraAsserts):
         self.assertEqual(self.depth.time_format, 1)
         self.depth.time_format = 4
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.depth.time_format, 1)
+        self.assertEqual(self.depth.time_format, 4)
         self.depth.time_format = 1
         # return to the original depth scale by selecting the meter unit
         self.depth.unit = 0
@@ -193,7 +193,7 @@ class TestDepth(unittest.TestCase, SamplePath, ExtraAsserts):
         self.assertEqual(self.depth.time_zero, 0)
         self.depth.time_zero = 90130
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.depth.time_zero, 0)
+        self.assertEqual(self.depth.time_zero, 90130)
         self.depth.time_zero = 0
         # return to the original depth scale by selecting the meter unit
         self.depth.unit = 0
@@ -205,7 +205,7 @@ class TestDepth(unittest.TestCase, SamplePath, ExtraAsserts):
         self.assertEqual(self.depth.gmt_offset, 0)
         self.depth.gmt_offset = 10
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.depth.gmt_offset, 0)
+        self.assertEqual(self.depth.gmt_offset, 10)
         self.depth.gmt_offset = 0
         # return to the original depth scale by selecting the meter unit
         self.depth.unit = 0
@@ -217,8 +217,8 @@ class TestDepth(unittest.TestCase, SamplePath, ExtraAsserts):
         self.assertEqual(self.depth.horz_text_align, 1)
         self.depth.horz_text_align = 2
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.depth.horz_text_align, 1)
-        self.depth.hor_text_align = 1
+        self.assertEqual(self.depth.horz_text_align, 2)
+        self.depth.horz_text_align = 1
         # return to the original depth scale by selecting the meter unit
         self.depth.unit = 0
 
@@ -229,7 +229,7 @@ class TestDepth(unittest.TestCase, SamplePath, ExtraAsserts):
         self.assertEqual(self.depth.text_orientation, 0)
         self.depth.text_orientation = 2
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.depth.text_orientation, 0)
+        self.assertEqual(self.depth.text_orientation, 2)
         self.depth.text_orientation = 0
         # return to the original depth scale by selecting the meter unit
         self.depth.unit = 0
@@ -239,7 +239,7 @@ class TestDepth(unittest.TestCase, SamplePath, ExtraAsserts):
         self.assertEqual(self.depth.indicators_per_spacing, 1)
         self.depth.indicators_per_spacing = 3
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.depth.indicators_per_spacing, 1)
+        self.assertEqual(self.depth.indicators_per_spacing, 3)
         self.depth.indicators_per_spacing = 1
 
     def test_ticks_position(self):
@@ -247,7 +247,7 @@ class TestDepth(unittest.TestCase, SamplePath, ExtraAsserts):
         self.assertEqual(self.depth.ticks_position, 3)
         self.depth.ticks_position = 2
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.depth.ticks_position, 3)
+        self.assertEqual(self.depth.ticks_position, 2)
         self.depth.ticks_position = 3
 
     def test_maj_grid_number(self):
@@ -255,7 +255,7 @@ class TestDepth(unittest.TestCase, SamplePath, ExtraAsserts):
         self.assertEqual(self.depth.maj_grid_number, 1)
         self.depth.maj_grid_number = 2
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.depth.maj_grid_number, 1)
+        self.assertEqual(self.depth.maj_grid_number, 2)
         self.depth.maj_grid_number = 1
 
     def test_min_grid_number(self):
@@ -263,7 +263,7 @@ class TestDepth(unittest.TestCase, SamplePath, ExtraAsserts):
         self.assertEqual(self.depth.min_grid_number, 2)
         self.depth.min_grid_number = 1
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.depth.min_grid_number, 2)
+        self.assertEqual(self.depth.min_grid_number, 1)
         self.depth.min_grid_number = 2
 
     def test_maj_grid_tick_style(self):
@@ -271,7 +271,7 @@ class TestDepth(unittest.TestCase, SamplePath, ExtraAsserts):
         self.assertEqual(self.depth.maj_grid_tick_style, 0)
         self.depth.maj_grid_tick_style = 2
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.depth.maj_grid_tick_style, 0)
+        self.assertEqual(self.depth.maj_grid_tick_style, 2)
         self.depth.maj_grid_tick_style = 0
 
     def test_min_grid_tick_style(self):
@@ -279,7 +279,7 @@ class TestDepth(unittest.TestCase, SamplePath, ExtraAsserts):
         self.assertEqual(self.depth.min_grid_tick_style, 0)
         self.depth.min_grid_tick_style = 2
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.depth.min_grid_tick_style, 0)
+        self.assertEqual(self.depth.min_grid_tick_style, 2)
         self.depth.min_grid_tick_style = 0
 
     def test_maj_grid_width(self):
@@ -287,7 +287,7 @@ class TestDepth(unittest.TestCase, SamplePath, ExtraAsserts):
         self.assertEqual(self.depth.maj_grid_width, 1)
         self.depth.maj_grid_width = 4
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.depth.maj_grid_width, 1)
+        self.assertEqual(self.depth.maj_grid_width, 4)
         self.depth.maj_grid_width = 1
 
     def test_min_grid_width(self):
@@ -295,23 +295,23 @@ class TestDepth(unittest.TestCase, SamplePath, ExtraAsserts):
         self.assertEqual(self.depth.min_grid_width, 1)
         self.depth.min_grid_width = 4
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.depth.min_grid_width, 1)
+        self.assertEqual(self.depth.min_grid_width, 4)
         self.depth.min_grid_width = 1
 
     def test_maj_grid_color(self):
         init_color = self.depth.maj_grid_color
         # set the color of the major grid lines to red
         self.depth.maj_grid_color = 0x0000ff
-        # verify that the property has been changed and turn it back to the original value (Lavender)
-        self.assertNotEqual(self.depth.maj_grid_color, init_color)
+        # verify that the property has been changed and turn it back to the original value
+        self.assertEqual(self.depth.maj_grid_color,0x0000ff)
         self.depth.maj_grid_color = init_color
 
     def test_min_grid_color(self):
         init_color = self.depth.min_grid_color
         # set the color of the minor grid lines to red
         self.depth.min_grid_color = 0x0000ff
-        # verify that the property has been changed and turn it back to the original value (Lavender)
-        self.assertNotEqual(self.depth.min_grid_color, init_color)
+        # verify that the property has been changed and turn it back to the original value
+        self.assertEqual(self.depth.min_grid_color, 0x0000ff)
         self.depth.min_grid_color = init_color
 
     def test_depth_font(self):
@@ -325,7 +325,7 @@ class TestDepth(unittest.TestCase, SamplePath, ExtraAsserts):
         # Get the font of the comment log
         comment_font = self.comment_log.font
         comment_font.italic = True
-        self.assertIsInstance(font, wellcad.com.Font)
+        self.assertIsInstance(comment_font, wellcad.com.Font)
 
         # Assign this font to the depth column
         self.depth.depth_font = comment_font
@@ -333,6 +333,8 @@ class TestDepth(unittest.TestCase, SamplePath, ExtraAsserts):
         # Verify that the depth font of the depth column has changed
         self.assertEqual(self.depth.depth_font.italic, True)
 
+        # Restore comment_font
+        comment_font.italic = False
 
 if __name__ == '__main__':
     unittest.main()
