@@ -2360,8 +2360,8 @@ class Log(DispatchWrapper):
     @property
     def drawing_mode(self):
         """int: The index of the drawing mode.
-        0: All slices in interval superimposed
-        1: Interval average slice
+        1: All slices in interval superimposed
+        0: Interval average slice
         """
         return self._dispatch.DrawingMode
 
@@ -2371,7 +2371,7 @@ class Log(DispatchWrapper):
 
     @property
     def display_internal_circle(self):
-        """BOOL: Specifies whether or not we display the internal circle."""
+        """bool: Specifies whether or not we display the internal circle."""
         return self._dispatch.DisplayInternalCircle
 
     @display_internal_circle.setter
@@ -2435,7 +2435,7 @@ class Log(DispatchWrapper):
 
     @property
     def display_external_circle(self):
-        """BOOL: Specifies whether or not we display the external circle."""
+        """bool: Specifies whether or not we display the external circle."""
         return self._dispatch.DisplayExternalCircle
 
     @display_external_circle.setter
@@ -2444,7 +2444,7 @@ class Log(DispatchWrapper):
 
     @property
     def external_radius(self):
-        """float: The radius of the external circle."""
+        """float: The radius of the external circle. The high caliper value will be used if the user enters a negative value."""
         return self._dispatch.ExternalRadius
 
     @external_radius.setter
@@ -2499,7 +2499,7 @@ class Log(DispatchWrapper):
 
     @property
     def display_azimuth(self):
-        """BOOL: Specifies whether or not we display the azimuth grid."""
+        """bool: Specifies whether or not we display the azimuth grid."""
         return self._dispatch.DisplayAzimuth
 
     @display_azimuth.setter
@@ -2508,7 +2508,7 @@ class Log(DispatchWrapper):
 
     @property
     def azimuth_spacing(self):
-        """int: The step (in degree) between two azimuth tick marks."""
+        """int: The step (in degree) between two azimuth tick marks. Clamped to 0–360. 0 hides the azimuth grid lines."""
         return self._dispatch.AzimuthSpacing
 
     @azimuth_spacing.setter
@@ -2517,7 +2517,7 @@ class Log(DispatchWrapper):
 
     @property
     def display_caliper(self):
-        """BOOL: Specifies whether or not we display the caliper grid."""
+        """bool: Specifies whether or not we display the caliper grid."""
         return self._dispatch.DisplayCaliper
 
     @display_caliper.setter
@@ -2526,7 +2526,7 @@ class Log(DispatchWrapper):
 
     @property
     def caliper_spacing(self):
-        """float: The step (in degree) between two concentric circles of the caliper grid."""
+        """float: The step (in degree) between two concentric circles of the caliper grid. Using 0 or less will hide the caliper grid circles."""
         return self._dispatch.CaliperSpacing
 
     @caliper_spacing.setter
@@ -2535,7 +2535,7 @@ class Log(DispatchWrapper):
 
     @property
     def display_labels(self):
-        """BOOL: Specifies whether or not we display the labels."""
+        """bool: Specifies whether or not we display the labels."""
         return self._dispatch.DisplayLabels
 
     @display_labels.setter
