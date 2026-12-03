@@ -2459,7 +2459,7 @@ class Log(DispatchWrapper):
 
     @property
     def time_format(self):
-        """int: The index of the date format.
+        """int: The index of the time format.
         0: Date not displayed
         1: HH:MM:SS (default format)
         2: HH:MM:SS.0
