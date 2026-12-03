@@ -2360,7 +2360,7 @@ class Log(DispatchWrapper):
 
     @property
     def limit_contact_to_column(self):
-        """BOOL: Whether or not the contacts are limited to non empty columns."""
+        """bool: Whether or not the contacts are limited to non empty columns."""
         return self._dispatch.LimitContactToColumn
 
     @limit_contact_to_column.setter
@@ -2369,7 +2369,7 @@ class Log(DispatchWrapper):
 
     @property
     def display_background(self):
-        """BOOL: Whether or not the background is filled with a pattern/color."""
+        """bool: Whether or not the background is filled with a pattern/color."""
         return self._dispatch.DisplayBackground
 
     @display_background.setter
@@ -2382,7 +2382,8 @@ class Log(DispatchWrapper):
         return self._dispatch.NbOfColumns
 
     def insert_new_strata_column(self, name):
-        """Insert a new column (comment log) into a strata log.
+        """Insert a new column (comment log) into a strata log. The new column will be added in last position, and copy
+        the settings of the previous one. It'll be empty and the name will be adjusted if it is already taken.
 
         Parameters
         ----------

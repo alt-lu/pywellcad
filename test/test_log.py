@@ -902,19 +902,10 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.strata_log.limit_contact_to_column = initial_value
 
     def test_display_background(self):
-        # Verify that the background of the strata log is displayed
-        initial_value = self.strata_log.limit_contact_to_column
-        self.assertEqual(False, initial_value)
-
-        # Disable the option
-        self.strata_log.limit_contact_to_column = True
-
-        # Verify that the value changed
-        self.assertNotEqual(initial_value, self.strata_log.limit_contact_to_column)
-
-        # Reset to initial value
-        self.strata_log.limit_contact_to_column = initial_value
-
+        initial_value = self.strata_log.display_background
+        self.strata_log.display_background = not initial_value
+        self.assertEqual(self.strata_log.display_background, not initial_value)
+        self.strata_log.display_background = initial_value
 
 if __name__ == '__main__':
     unittest.main()
