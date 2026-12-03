@@ -2462,7 +2462,7 @@ class Log(DispatchWrapper):
 
     @property
     def depth_font(self):
-        """Gets the font used in a Comment Log for the depth."""
+        """Font: The font used for the depth labels (comment and marker logs)."""
         return Font(self._dispatch.DepthFont)
 
     @depth_font.setter
@@ -2522,7 +2522,7 @@ class Log(DispatchWrapper):
 
     @property
     def name_font(self):
-        """Gets the font used in a Marker Log for the names."""
+        """Font: The font used for the marker names (marker logs only)."""
         return Font(self._dispatch.NameFont)
 
     @name_font.setter

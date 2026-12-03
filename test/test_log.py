@@ -884,7 +884,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.comment_log.text_format, 0)
         self.comment_log.text_format = 1
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.comment_log.text_format, 0)
+        self.assertEqual(self.comment_log.text_format, 1)
         self.comment_log.text_format = 0
 
     def test_horz_text_align(self):
@@ -893,7 +893,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.comment_log.horz_text_align, 1)
         self.comment_log.horz_text_align = 0
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.comment_log.horz_text_align, 1)
+        self.assertEqual(self.comment_log.horz_text_align, 0)
         self.comment_log.horz_text_align = 1
 
         # for marker logs
@@ -901,15 +901,15 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.marker_log.horz_text_align, 0)
         self.marker_log.horz_text_align = 1
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.marker_log.horz_text_align, 0)
+        self.assertEqual(self.marker_log.horz_text_align, 1)
         self.marker_log.horz_text_align = 0
 
     def test_vert_text_align(self):
-        # verify that the property is initially set to 1 (center), then set it to 2 (bottom)
+        # verify that the property is initially set to 1 (center), then set it to 0 (top)
         self.assertEqual(self.comment_log.vert_text_align, 1)
         self.comment_log.vert_text_align = 0
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.comment_log.vert_text_align, 1)
+        self.assertEqual(self.comment_log.vert_text_align, 0)
         self.comment_log.vert_text_align = 1
 
     def test_text_orientation(self):
@@ -917,7 +917,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.comment_log.text_orientation, 0)
         self.comment_log.text_orientation = 1
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.comment_log.text_orientation, 0)
+        self.assertEqual(self.comment_log.text_orientation, 1)
         self.comment_log.text_orientation = 0
 
     def test_repeat_text(self):
@@ -925,7 +925,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.comment_log.repeat_text, False)
         self.comment_log.repeat_text = True
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.comment_log.repeat_text, False)
+        self.assertEqual(self.comment_log.repeat_text, True)
         self.comment_log.repeat_text = False
 
     def test_repeat_text_spacing(self):
@@ -933,7 +933,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.comment_log.repeat_text_spacing, 1000)
         self.comment_log.repeat_text_spacing = 500
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.comment_log.repeat_text_spacing, 1000)
+        self.assertEqual(self.comment_log.repeat_text_spacing, 500)
         self.comment_log.repeat_text_spacing = 1000
 
     def test_top_depth_indicator(self):
@@ -941,7 +941,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.comment_log.top_depth_indicator, 1)
         self.comment_log.top_depth_indicator = 2
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.comment_log.top_depth_indicator, 1)
+        self.assertEqual(self.comment_log.top_depth_indicator, 2)
         self.comment_log.top_depth_indicator = 1
 
     def test_bottom_depth_indicator(self):
@@ -949,7 +949,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.comment_log.bottom_depth_indicator, 0)
         self.comment_log.bottom_depth_indicator = 1
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.comment_log.bottom_depth_indicator, 0)
+        self.assertEqual(self.comment_log.bottom_depth_indicator, 1)
         self.comment_log.bottom_depth_indicator = 0
 
     def test_depth_font(self):
@@ -967,7 +967,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.comment_log.depth_digits, 2)
         self.comment_log.depth_digits = 3
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.comment_log.depth_digits, 2)
+        self.assertEqual(self.comment_log.depth_digits, 3)
         self.comment_log.depth_digits = 2
 
         # for marker logs
@@ -975,7 +975,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.marker_log.depth_digits, 2)
         self.marker_log.depth_digits = 3
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.marker_log.depth_digits, 2)
+        self.assertEqual(self.marker_log.depth_digits, 3)
         self.marker_log.depth_digits = 2
 
     def test_pinches_position(self):
@@ -984,7 +984,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.comment_log.pinches_position, 1)
         self.comment_log.pinches_position = 2
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.comment_log.pinches_position, 1)
+        self.assertEqual(self.comment_log.pinches_position, 2)
         self.comment_log.pinches_position = 1
 
         # for marker logs
@@ -992,7 +992,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.marker_log.pinches_position, 1)
         self.marker_log.pinches_position = 2
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.marker_log.pinches_position, 1)
+        self.assertEqual(self.marker_log.pinches_position, 2)
         self.marker_log.pinches_position = 1
 
     def test_allow_pinches(self):
@@ -1000,7 +1000,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.comment_log.allow_pinches, True)
         self.comment_log.allow_pinches = False
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.comment_log.allow_pinches, True)
+        self.assertEqual(self.comment_log.allow_pinches, False)
         self.comment_log.allow_pinches = True
 
     def test_display_depth(self):
@@ -1008,7 +1008,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.marker_log.display_depth, True)
         self.marker_log.display_depth = False
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.marker_log.display_depth, True)
+        self.assertEqual(self.marker_log.display_depth, False)
         self.marker_log.display_depth = True
 
     def test_display_name(self):
@@ -1016,25 +1016,41 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.marker_log.display_name, True)
         self.marker_log.display_name = False
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.marker_log.display_name, True)
+        self.assertEqual(self.marker_log.display_name, False)
         self.marker_log.display_name = True
 
     def test_display_comment(self):
-        # verify that the property is initially set to true, then set it to  false
+        # verify that the property is initially set to False, then set it to  true
         self.assertEqual(self.marker_log.display_comment, False)
         self.marker_log.display_comment = True
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.marker_log.display_comment, False)
+        self.assertEqual(self.marker_log.display_comment, True)
         self.marker_log.display_comment = False
 
     def test_name_font(self):
+        # get the initial name font of the marker log and verify that the italic mode is disabled
         font = self.marker_log.name_font
         self.assertIsInstance(font, wellcad.com.Font)
         self.assertEqual(font.italic, False)
+
+        # create a new marker log and enable the italic mode for its name font
         new_marker_log = self.borehole.insert_new_log(8)
+        self.addCleanup(self.borehole.remove_log, new_marker_log.name)
         new_marker_log.font.italic = True
+
+        # replace the font and verify that we have the one with the disabled italic mode
+        self.assertEqual(new_marker_log.font.italic, True)
         new_marker_log.font = font
         self.assertEqual(new_marker_log.font.italic, False)
+
+    def test_depth_font(self):
+        new_log = self.borehole.insert_new_log(8)  # comment log
+        self.addCleanup(self.borehole.remove_log, new_log.name)
+        text_italic = new_log.font.italic
+        f = new_log.depth_font
+        f.italic = True
+        self.assertTrue(new_log.depth_font.italic)
+        self.assertEqual(new_log.font.italic, text_italic)  # text font untouched
 
 if __name__ == '__main__':
     unittest.main()
