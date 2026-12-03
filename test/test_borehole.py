@@ -364,10 +364,13 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
 
     def test_d_exponent(self):
         nb_of_logs = self.rop_borehole.nb_of_logs
-        config = "RotarySpeed=100, RotarySpeedUnit=rpm, WOB=10000, WOBUnit=lb, BitDiameter=10, BitDiameterUnit=inch"
-        d_exponent_log = self.rop_borehole.d_exponent("ROP", False, config)
-        self.assertGreater(self.rop_borehole.nb_of_logs, nb_of_logs)
-        self.assertIsInstance(d_exponent_log,  wellcad.com.Log)
+        config = ("RotarySpeed=100, RotarySpeedUnit=rpm, WOB=10000, WOBUnit=lb, "
+                  "BitDiameter=10, BitDiameterUnit=inch")
+        d_exp = self.rop_borehole.d_exponent("ROP", False, config)
+        self.assertIsNotNone(d_exp)
+        self.addCleanup(self.rop_borehole.remove_log, d_exp.name)
+        self.assertEqual(self.rop_borehole.nb_of_logs, nb_of_logs + 1)
+        self.assertGreater(d_exp.nb_of_data, 0)
 
 if __name__ == '__main__':
     unittest.main()

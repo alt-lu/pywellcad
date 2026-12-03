@@ -4395,11 +4395,11 @@ class Borehole(DispatchWrapper):
             If set to ``False`` the processing parameters will be retrieved from the specified
             configuration.  If no configuration has been specified, default values will be used.
             Default is True.
-        config : bool, optional
+        config : str, optional
             Path to a configuration file or a parameter string. The
             configuration file can contain the following options:
             .. code-block:: ini
-                [Drillability]
+                [D-Exponent]
                 RotarySpeed = value, single log
                 RotarySpeedUnit = rpm, deg/sec, rad/sec
                 WOB = value, single log
