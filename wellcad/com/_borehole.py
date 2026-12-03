@@ -4411,7 +4411,7 @@ class Borehole(DispatchWrapper):
         return Log(self._dispatch.ShearWaveVelocity(log, prompt_user, config))
 
     def fracture_length(self, log=None, prompt_user=None, config=None):
-        """Computes the length ratio (length of the partial sinusoid/length of the total sinusoid) for the selected categories of fracture in a structure log
+        """Computes the length ratio (length of the partial sinusoid/length of the total sinusoid) for the selected categories of fracture in a structure log.
         Returns a mud log. Each bar has a value between 0 and 1, representing the length ratio of a fracture (1 if the fracture is an entire sinusoid, less than 1 if the sinusoid is partial).
 
         Parameters
@@ -4424,7 +4424,7 @@ class Borehole(DispatchWrapper):
             If set to ``False`` the processing parameters will be retrieved from the specified
             configuration.  If no configuration has been specified, default values will be used.
             Default is True.
-        config : bool, optional
+        config : str, optional
             Path to a configuration file or a parameter string. The
             configuration file can contain the following options:
 
@@ -4435,7 +4435,9 @@ class Borehole(DispatchWrapper):
                 ; output : length ratio mud log
 
                 AttributeName1 = Type
-                AttributeList1 = 2, 3, 4
+                AttributeValues1 = 2, 3, 4
+                TopDepth = 0
+                BottomDepth = 100
 
         Returns
         -------
