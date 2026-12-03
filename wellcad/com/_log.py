@@ -2368,8 +2368,8 @@ class Log(DispatchWrapper):
 
         Returns
         -------
-            ContactDictionary
-                The ContactDictionary object
+        ContactDictionary
+            The ContactDictionary object
         """
         return ContactDictionary(self._dispatch.AttachContactDictionary(dictionary))
 

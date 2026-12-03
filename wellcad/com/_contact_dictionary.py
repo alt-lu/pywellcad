@@ -7,10 +7,10 @@ class ContactDictionary(DispatchWrapper):
     Example
     -------
     >>> log = borehole.log("Lithology")
-    >>> dict = log.litho_dictionary
-    >>> dict.name
-    'Sst'
-    >>> dict.nb_of_contacts
+    >>> dictionary = log.contact_dictionary
+    >>> dictionary.name
+    'Bedding contacts'
+    >>> dictionary.nb_of_contacts
     12
     """
 
@@ -60,7 +60,7 @@ class ContactDictionary(DispatchWrapper):
         """
         return Contact(self._dispatch.AddContact())
 
-    def remove_contact(self, index_or_name):
+    def remove_contact(self, index_or_code):
         """Removes the contact corresponding to the index or code.
 
         Parameters
@@ -70,7 +70,7 @@ class ContactDictionary(DispatchWrapper):
 
         Returns
         -------
-        BOOL
+        bool
             Whether the contact has been removed or not.
         """
-        return self._dispatch.RemoveContact(index_or_name)
+        return self._dispatch.RemoveContact(index_or_code)

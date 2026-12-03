@@ -47,11 +47,11 @@ class TestContactDictionary(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertGreater(self.dict.nb_of_contacts, nb_init)
 
         # remove it from the dictionary
-        self.dict.remove_contact(self.dict.nb_of_contacts - 1);
+        self.dict.remove_contact(self.dict.nb_of_contacts - 1)
 
     def test_remove_contact(self):
         # add a new contact
-        new_contact = self.dict.add_contact
+        new_contact = self.dict.add_contact()
 
         # get the number of contacts in the dictionary
         nb_init = self.dict.nb_of_contacts
@@ -60,7 +60,7 @@ class TestContactDictionary(unittest.TestCase, ExtraAsserts, SamplePath):
         removed = self.dict.remove_contact(self.dict.nb_of_contacts - 1)
         self.assertEqual(removed, True)
         # verify that the size of the dictionary decreased
-        self.assertGreater(nb_init, self.dict.nb_of_contacts)
+        self.assertEqual(self.dict.nb_of_contacts, nb_init - 1)
 
 
 if __name__ == '__main__':

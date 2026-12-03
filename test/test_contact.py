@@ -28,7 +28,7 @@ class TestContact(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.contact.description, "scoured")
         self.contact.description = "new descr"
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.contact.description, "scoured")
+        self.assertEqual(self.contact.description, "new descr")
         self.contact.description = "scoured"
 
     def test_cross_document(self):
@@ -36,7 +36,7 @@ class TestContact(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.contact.cross_document, False)
         self.contact.cross_document = True
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.contact.cross_document, False)
+        self.assertEqual(self.contact.cross_document, True)
         self.contact.cross_document = False
 
     def test_scale_factor(self):
@@ -44,7 +44,7 @@ class TestContact(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.contact.scale_factor, 1.0)
         self.contact.scale_factor = 1.5
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.contact.scale_factor, 1.0)
+        self.assertEqual(self.contact.scale_factor, 1.5)
         self.contact.scale_factor = 1.0
 
     def test_width(self):
@@ -52,7 +52,7 @@ class TestContact(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.contact.width, 2)
         self.contact.width = 5
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.contact.width, 2)
+        self.assertEqual(self.contact.width, 5)
         self.contact.width = 2
 
     def test_style(self):
@@ -60,7 +60,7 @@ class TestContact(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.contact.style, 5)
         self.contact.style = 2
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.contact.style, 5)
+        self.assertEqual(self.contact.style, 2)
         self.contact.style = 5
 
     def test_color(self):
@@ -68,7 +68,7 @@ class TestContact(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.contact.color, 0)
         self.contact.color = 0x0000ff
         # verify that the property has been changed and turn it back to the original value
-        self.assertNotEqual(self.contact.color, 0)
+        self.assertEqual(self.contact.color, 0x0000ff)
         self.contact.color = 0
 
 
