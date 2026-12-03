@@ -25,7 +25,7 @@ class CommentBox(DispatchWrapper):
 
     @property
     def color(self):
-        """int: The color of the box.
+        """int: The background color of the box. -1 means no background (transparent).
 
         Colours are specified as a 32 bit integer with an ``xBGR`` structure.
         Each of the blue (B), green (G) and red (R) components are 8 bit
