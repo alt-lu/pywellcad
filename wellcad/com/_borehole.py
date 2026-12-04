@@ -22,7 +22,10 @@ class Borehole(DispatchWrapper):
                          "ConvertLogTo", "FilterLog", "ResampleLog", "InterpolateLog", "ElogCorrection",
                          "NMRFluidVolumes", "ROPAverage", "SharpenRGBLog", "RetinexFilterRGBLog", 
                          "Transmissivity", "ShearWaveVelocity", "EllipseFitting", "BreakoutAutoPick",
-                         "CreateLinkedLog", "DriftCorrection")
+                         "CreateLinkedLog", "DipTrend", "OverburdenPressure", "PorePressure", "HorzStressMin", "HorzStressMax",
+                         "HydrostaticPressure", "DensityEx",  "StaticYoungModulus", "DynamicYoungModulus", "TensileStrength",
+                         "ShearWaveVelocityEx", "ShearModulus", "DynamicPoissonRatio", "FrictionAngle", "CompWaveVelocity", 
+                         "BulkModulus", "Biot", "UCS", "FractureLength", "DExponent", "FractureHeight", "Spectrum", "DriftCorrection")
 
     @property
     def name(self):
@@ -523,6 +526,7 @@ class Borehole(DispatchWrapper):
                     * 25 = Breakout Log
                     * 26 = Bio Log
                     * 27 = Lineation Log
+                    * 28 = 3D Log
         Returns
         -------
         Log
@@ -4381,6 +4385,1118 @@ class Borehole(DispatchWrapper):
             log from.
         """
         return Log(self._dispatch.CreateLinkedLog(log))
+
+    @property
+    def snap_grid(self):
+        """bool: Specifies whether the snap grid is enabled or not."""
+        return self._dispatch.SnapGrid
+
+    @snap_grid.setter
+    def snap_grid(self, enable):
+        self._dispatch.SnapGrid = enable
+
+    @property
+    def snap_step(self):
+        """float: The value of the step used for the snap grid."""
+        return self._dispatch.SnapStep
+
+    @snap_step.setter
+    def snap_step(self, value):
+        self._dispatch.SnapStep = value
+
+    @property
+    def ruler_unit(self):
+        """int: The index of the snap step's unit. When changing it, the snap step is automatically updated in order to keep the layout intact.
+
+        Available units are :
+        * 0: percent
+        * 1: inch
+        * 2: mm
+        * 3: cm
+        """
+        return self._dispatch.RulerUnit
+
+    @ruler_unit.setter
+    def ruler_unit(self, index_unit):
+        self._dispatch.RulerUnit = index_unit
+
+    def insert_title_after(self, title, title_after):
+        """Modify the layout in order to position the first title on the right border of the second title.
+
+        Parameters
+        ----------
+        title : str or int
+            The title or the zero based index of the title that will be displaced.
+
+        title_after : str or int
+            The title or the zero based index of the title that we target.
+        """
+        self._dispatch.InsertAfter(title, title_after)
+
+    def insert_title_before(self, title, title_before):
+        """Modify the layout in order to position the first title on the left border of the second title.
+
+        Parameters
+        ----------
+        title : str or int
+            The title or the zero based index of the title that will be displaced.
+
+        title_before : str or int
+            The title or the zero based index of the title that we target.
+        """
+        self._dispatch.InsertBefore(title, title_before)
+
+    def group(self, array):
+        """Create a group containing the titles in the array.
+
+        Parameters
+        ----------
+        array : array
+            The array containing the titles that will be grouped.
+
+        Returns
+        -------
+        GroupTitle
+            A new GroupTitle containing the titles.
+        """
+        return Title(self._dispatch.Group(array))
+
+    def add_to_group(self, title_group, array):
+        """Add an array of titles to an existing group.
+
+        Parameters
+        ----------
+        title_group : str
+            The name of an existing group.
+        array : array
+            The array containing the titles to add to the group.
+        """
+        self._dispatch.AddToGroup(title_group, array)
+
+    def align_left(self, array):
+        """The titles contained in the array are aligned with the left side of the first title of the array.
+
+        Parameters
+        ----------
+        array : array
+            The array containing the titles to displace.
+        """
+        self._dispatch.AlignLeft(array)
+
+    def align_right(self, array):
+        """The titles contained in the array are aligned with the right side of the first title of the array.
+
+        Parameters
+        ----------
+        array : array
+            The array containing the titles to displace.
+        """
+        self._dispatch.AlignRight(array)
+
+    def align_left_right(self, array):
+        """The titles contained in the array are aligned with the left side and the right side of the first title of the array.
+
+        Parameters
+        ----------
+        array : array
+            The array containing the titles to displace.
+        """
+        self._dispatch.AlignLeftAndRight(array)
+
+    def align_side_by_side(self, array):
+        """Aligns side by side the titles containing in the array.
+
+        Parameters
+        ----------
+        array : array
+            The array containing the titles to align.
+        """
+        self._dispatch.AlignSideBySide(array)
+
+
+    def make_same_width(self, array):
+        """Uses the width of the first title for the other titles of the array.
+
+        Parameters
+        ----------
+        array : array
+            The array containing the titles to modify.
+        """
+        self._dispatch.SameWidth(array)
+
+    def make_same_height(self, array):
+        """Uses the height of the first title for the other titles of the array.
+
+        Parameters
+        ----------
+        array : array
+            The array containing the titles to modify.
+        """
+        self._dispatch.SameHeight(array)
+
+    def move_left(self):
+        """Removes the gaps between logs and place them side by side, starting from the left border of the document."""
+        self._dispatch.MoveLeft()
+
+    def autofit(self):
+        """Removes all the gaps between logs and adjust the document width so that the right border is lined up with the right border of the last log."""
+        self._dispatch.AutoFit()
+
+    def move_up(self, title):
+        """Moves the title box to the top of the document title.
+
+        Parameters
+        ----------
+        title : str
+            The name of the title we want to move.
+        """
+        self._dispatch.MoveUp(title)
+
+    def move_down(self, title):
+        """Moves the title box to the bottom of the document title.
+
+        Parameters
+        ----------
+        title : str
+            The name of the title we want to move.
+        """
+        self._dispatch.MoveDown(title)
+
+    def ungroup(self, array):
+        """Destroys the groups.
+
+        Parameters
+        ----------
+        array : array
+            An array containing the names of the groups to destroy.
+        """
+        self._dispatch.Ungroup(array)
+
+    def remove_from_group(self, array):
+        """Removes the titles in the array from the group.
+
+        Parameters
+        ----------
+        array : array
+            An array containing the names of the titles to remove from the group.
+        """
+        self._dispatch.RemoveFromGroup(array)
+
+    def remove_group(self, group):
+        """Delete the group and the logs it contains.
+
+        Parameters
+        ----------
+        group : str
+            The name of the group.
+        """
+        self._dispatch.RemoveGroup(group)
+    def overburden_pressure(self, config=None):
+        """Computes the overburden pressure using the method and parameters specified in the configuration file.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+            [OverburdenPressure]
+            ; Method : one of : 0 (constant), 1 (density); default = 0
+            ; OutputUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; Constant : log or value
+            ; ConstantUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; Density : log or value
+            ; DensityUnit : one of : g/cc, g/cm3, kg/m3, lb/ft3, lb/in3, lb/gal, kg/l
+            ; TVD : log, or measured depth if not specified; the unit comes directly from the log
+            ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
+
+            Method = 1
+            OutputUnit = MPa
+            Constant = 100
+            ConstantUnit = MPa
+            Density = 2.5
+            DensityUnit = g/cc
+            TVD = TVD
+            TopDepth = 100
+            BottomDepth = 135
+            
+        Returns
+        -------
+        Log
+            A log containing the overburden pressure, or None if the process failed
+        """
+        return Log(self._dispatch.OverburdenPressure(config))
+      
+    def dip_trend(self, log=None, prompt_user=None, config=None):
+        """Detects the dip trends in a structure log.
+
+        Parameters
+        ----------
+        log : int or str, optional
+            Zero based index or title of the structure log.
+            If not provided, the process returns None.
+        prompt_user : bool, optional
+            Whether dialog boxes are displayed to interact with the user.
+            If set to ``False`` the processing parameters will be retrieved from the specified
+            configuration.  If no configuration has been specified, default values will be used.
+            Default is True.
+        config : str, optional
+            Path and name of the configuration file or a parameter string.  The configuration file
+            or string can contain the following options:
+
+            .. code-block:: ini
+
+                [DipTrend]
+                ; Sensitivity: float, between 1 and 9
+                ; MinDipChange: float, in degree
+                ; MaxDepthGap: float, in meter
+                ; MinSize: integer
+
+                Sensitivity = 7.0
+                MinDipChange = 5.0
+                MaxDepthGap = 0.0
+                MinSize = 4
+
+        Returns
+        -------
+        Log
+            A stacking pattern log containing the different trends. The fractures in the input log will also receive a new attribute corresponding to the type of trend they belong to.
+        """
+
+        return Log(self._dispatch.DipTrend(log, prompt_user, config))
+
+    def pore_pressure(self, config=None):
+        """Computes the pore pressure using the method and parameters specified in the configuration.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+            [PorePressure]
+            ; method : one of : 0 (constant), 1 (Eaton (Sonic)), 2 (Eaton (Resistivity)); default = 1
+            ; OutputUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; Constant : log or value
+            ; ConstantUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; PSlowness : log or value
+            ; PSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft
+            ; Resistivity : log or value
+            ; ResistivityUnit : one of : ohm.m, ohm.ft, ohmm
+            ; OverburdenPressure : log or value
+            ; OverburdenPressureUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; HydrostaticPressure : log or value
+            ; HydrostaticPressureUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; NCTSonic : log or value
+            ; NCTSonicUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft
+            ; NCTResistivity : log or value
+            ; NCTResistivityUnit : one of : ohm.m, ohm.ft, ohmm
+            ; ExponentSonic : value
+            ; ExponentResistivity : value
+            ; ClayIndicator : log
+            ; Interpolate : bool
+            ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
+
+            Method = 1
+            OutputUnit = MPa
+            Constant = 100
+            ConstantUnit = MPa
+            PSlowness = 2000
+            PSlownessUnit = m/s
+            Resistivity = 100
+            ResistivityUnit = ohm.m
+            OverburdenPressure = OverburdenPressure
+            OverburdenPressureUnit = psi
+            HydrostaticPressure = HydroStaticPressure
+            HydrostaticPressureUnit = psi
+            NCTSonic = 2000
+            NCTSonicUnit = m/s
+            NCTResistivity = 100
+            NCTResistivityUnit = ohm.m
+            ExponentSonic = 1.2
+            ExponentResistivity = 1.2
+            ClayIndicator = Clay
+            Interpolate = True
+            TopDepth = 100
+            BottomDepth = 135
+
+        Returns
+        -------
+        Log
+            A log containing the pore pressure, or None if the process failed.
+        """
+        return Log(self._dispatch.PorePressure(config))
+      
+    def min_horz_stress(self, config=None):
+        """Computes the minimum horizontal stress using the method and parameters specified in the configuration.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+            [MinimumHorizontalStress]
+            ; Method : one of : 0 (constant), 1 (poro-elastic); default = 1
+            ; OutputUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; Constant : log or value
+            ; ConstantUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; VerticalPressure : log or value
+            ; VerticalPressureUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; PorePressure : log or value
+            ; PorePressureUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; YoungModulus : log or value
+            ; YoungModulusUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; PoissonRatio : log or value
+            ; BiotCoefficient : log or value
+            ; StrainMax : value
+            ; StrainMin : value
+            ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
+
+            Method = 1
+            OutputUnit = psi
+            Constant = 5000
+            ConstantUnit = psi
+            VerticalPressure = 5000
+            VerticalPressureUnit = psi
+            PorePressure = 5000
+            PorePressureUnit = psi
+            YoungModulus = 10000000
+            YoungModulusUnit = psi
+            PoissonRatio = 0.3
+            BiotCoefficient = 0.25
+            StrainMin = 0.00005
+            StrainMax = 0.00015
+            TopDepth = 100
+            BottomDepth = 135
+
+        Returns
+        -------
+        Log
+            A log containing the minimum horizontal stress, or None if the process failed.
+        """
+        return Log(self._dispatch.HorzStressMin(config))
+      
+    def max_horz_stress(self, config=None):
+        """Computes the maximum horizontal stress using the method and parameters specified in the configuration.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+            [MaximumHorizontalStress]
+            ; Method : one of : 0 (constant), 1 (poro-elastic); default = 1
+            ; OutputUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; Constant : log or value
+            ; ConstantUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; VerticalPressure : log or value
+            ; VerticalPressureUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; PorePressure : log or value
+            ; PorePressureUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; YoungModulus : log or value
+            ; YoungModulusUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; PoissonRatio : log or value
+            ; BiotCoefficient : log or value
+            ; StrainMin : value
+            ; StrainMax : value
+            ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
+
+            Method = 1
+            OutputUnit = psi
+            Constant = 5000
+            ConstantUnit = psi
+            VerticalPressure = 5000
+            VerticalPressureUnit = psi
+            PorePressure = 5000
+            PorePressureUnit = psi
+            YoungModulus = 10000000
+            YoungModulusUnit = psi
+            PoissonRatio = 0.3
+            BiotCoefficient = 0.25
+            StrainMax = 0.00015
+            StrainMin = 0.00005
+            TopDepth = 100
+            BottomDepth = 135
+
+        Returns
+        -------
+        Log
+            A log containing the maximum horizontal stress, or None if the process failed.
+        """
+        return Log(self._dispatch.HorzStressMax(config))
+      
+    def hydrostatic_pressure(self, config=None):
+        """Computes the hydrostatic pressure using the method and parameters specified in the configuration file.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+            [HydrostaticPressure]
+            ; Method : one of : 0 (constant), 1 (fluid); default = 1
+            ; OutputUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; Constant : log or value (used when Method = 0)
+            ; ConstantUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+            ; Density : log or value (used when Method = 1); default = 1.0
+            ; DensityUnit : one of : g/cc, g/cm3, kg/m3, lb/ft3, lb/in3, lb/gal, kg/l
+            ; TVD : log; if not specified, the measured depth is used
+            ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
+
+            Method = 1
+            OutputUnit = MPa
+            Constant = 100
+            ConstantUnit = MPa
+            Density = 1.1
+            DensityUnit = g/cc
+            TVD = TVD
+            TopDepth = 100
+            BottomDepth = 135
+
+        Returns
+        -------
+        Log
+            A log containing the hydrostatic pressure, or None if the process failed.
+        """
+        return Log(self._dispatch.HydrostaticPressure(config))
+      
+    def density(self, config=None):
+        """Computes the density using the method and parameters specified in the configuration file.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+            [Density]
+            ; Method : one of : 0 (constant), 1 (Gardner), 2 (Extrapolation); default = 0
+            ; OutputUnit : one of : g/cc, g/cm3, kg/m3, lb/ft3, lb/in3, lb/gal, kg/l
+            ; Constant : log or value
+            ; ConstantUnit : one of : g/cc, g/cm3, kg/m3, lb/ft3, lb/in3, lb/gal, kg/l
+            ; PSlowness : log or value
+            ; PSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft
+            ; VelocityFactor : value
+            ; VelocityExponent : value
+            ; ExtrapolationMethod : one of : Linear, Polynomial
+            ; DensityAtTop : value (for the polynomial method)
+            ; BackwardDepth : value (for the polynomial method)
+            ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
+
+            Method = 1
+            OutputUnit = g/cc
+            Constant = 2.2
+            ConstantUnit = g/cc
+            PSlowness = 2000
+            PSlownessUnit = m/s
+            VelocityFactor = 0.23
+            VelocityExponent = 0.25
+            ExtrapolationMethod = Linear
+            DensityAtTop = 2.0
+            BackwardDepth = 1000
+            TopDepth = 100
+            BottomDepth = 135
+
+        Returns
+        -------
+        Log
+            A log containing the density, or None if the process failed.
+        """
+        return Log(self._dispatch.DensityEx(config))
+      
+    def static_young_modulus(self, config=None):
+        """Computes the static Young modulus using the method and parameters specified in the configuration file.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+        [StaticYoungModulus]
+        ; Method : one of : 0 (constant), 1 (Lacy, for sandstones), 2 (Lacy, for shales), 3 (Ranjbar and Karami, for carbonates), 4 (Christaras, for all rocks); default = 0
+        ; OutputUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+        ; Constant : log or value
+        ; ConstantUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+        ; DynamicYoungModulus : log or value
+        ; DynamicYoungModulusUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+
+        Method = 1
+        OutputUnit = psi
+        Constant = 100
+        ConstantUnit = psi
+        DynamicYoungModulus = 100
+        DynamicYoungModulusUnit = MPa
+
+        Returns
+        -------
+        Log
+            A log containing the static Young modulus, or None if the process failed.
+        """
+        return Log(self._dispatch.StaticYoungModulus(config))
+
+    def dynamic_young_modulus(self, config=None):
+        """Computes the dynamic Young modulus using the method and parameters specified in the configuration file.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+        [DynamicYoungModulus]
+        ; Method : one of : 0 (constant), 1 (Raw Inputs), 2 (Shear modulus and Poisson, for all types of rocks), 3 (Horsud, for shales), 4 (Sabatakakis, for limestones), 5 (Sabatakakis, for sandstones), 6 (Edimann, for sandstones); default = 1
+        ; OutputUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+        ; Constant : log or value
+        ; ConstantUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+        ; PSlowness : log or value
+        ; PSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft
+        ; Density : log or value
+        ; DensityUnit : one of : g/cc, g/cm3, kg/m3, lb/ft3, lb/in3, lb/gal, kg/l
+        ; SSlowness : log or value
+        ; SSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft
+        ; ShearModulus : log or value
+        ; ShearModulusUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+        ; PoissonRatio : log or value
+        ; UCS : log or value
+        ; UCSUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2
+        ; Porosity : log or value, as a fraction (Method 6);
+
+        Method = 0
+        OutputUnit = Mpsi
+        Constant = 20
+        ConstantUnit = Mpsi
+        PSlowness = 50
+        PSlownessUnit = us/ft
+        SSlowness = 80
+        SSlownessUnit = us/ft
+        Density= 2.5
+        DensityUnit = g/cc
+        ShearModulus = 1
+        ShearModulusUnit = GPa
+        PoissonRatio = 0.4
+        UCS = 50
+        UCSUnit = MPa
+        Porosity = 0.2
+
+        Returns
+        -------
+        Log
+            A log containing the dynamic Young modulus, or None if the process failed.
+        """
+        return Log(self._dispatch.DynamicYoungModulus(config))
+      
+    def tensile_strength(self, config=None):
+        """Computes the tensile strength using the method and parameters specified in the configuration file.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+            [TensileStrength]
+            ; Method : one of : 0 (constant), 1 (Khandelwal, for all types of rocks), 2 (Singh, for all types of rocks), 3 (Li, for granites), 4 (Zheng, for sedimentary rocks); default = 0
+            ; OutputUnit : one of : psi, MPa, Mpsi, GPa; default : MPa
+            ; Constant : log or value
+            ; ConstantUnit : one of : psi, MPa, Mpsi, GPa; default : MPa
+            ; PSlowness : log or value
+            ; PSlownessUnit : one of : us/ft, us/m, ft/us, m/s, default : m/s
+            ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
+
+            Method = 1
+            OutputUnit = psi
+            Constant = 100
+            ConstantUnit = psi
+            PSlowness = DTCO
+            PSlownessUnit = us/ft
+            TopDepth = 100
+            BottomDepth = 135
+
+        Returns
+        -------
+        Log
+            A log containing the tensile strength, or None if the process failed.
+        """
+        return Log(self._dispatch.TensileStrength(config))
+      
+    def shear_wave_velocity_ex(self, config=None):
+        """Computes the shear wave velocity using the method and parameters specified in the configuration file.
+        This is the geomechanics workspace process. For shear wave velocity picked from full waveform sonic data, use shear_wave_velocity().
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+            [ShearWaveVelocity]
+            ; Method : one of : 0 (constant), 1 (Greenberg and Castagna, for sandstones), 2 (Brocher, for all types of rocks), 3 (Greenberg and Castagna, for shales); default = 0
+            ; OutputUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft, default : m/s
+            ; Constant : log or value (only for method 0)
+            ; ConstantUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft, default : m/s (only for method 0)
+            ; PSlowness : log or value
+            ; PSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft, default : m/s
+            ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
+
+            Method = 1
+            OutputUnit = m/s
+            Constant = 2000
+            ConstantUnit = m/s
+            PSlowness = DTCO
+            PSlownessUnit = m/s
+            TopDepth = 100
+            BottomDepth = 135
+
+        Returns
+        -------
+        Log
+            A log containing the shear wave velocity, or None if the process failed.
+        """
+        return Log(self._dispatch.ShearWaveVelocityEx(config))
+      
+    def shear_modulus(self, config=None):
+        """Computes the shear modulus using the method and parameters specified in the configuration file.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+            [ShearModulus]
+            ; Method : one of : 0 (constant), 1 (Khair, for sandstones), 2 (Horsud, for shales), 3 (Elastic, for all rocks); default = 0
+            ; OutputUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2; default = GPa
+            ; Constant : log or value (Method 0)
+            ; ConstantUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2; default = GPa
+            ; Porosity : log or value, as a fraction (Method 1); default = 0.2
+            ; PSlowness : log or value (Method 2); default = 300
+            ; PSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft; default = us/ft
+            ; YoungModulus : log or value (Method 3); default = 100
+            ; YoungModulusUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2; default = GPa
+            ; PoissonRatio : log or value, no unit (Method 3); default = 0.25
+            ; TopDepth and BottomDepth: depth range. If equal, the full depth range is considered
+
+            Method = 1
+            OutputUnit = MPa
+            Constant = 100
+            ConstantUnit = MPa
+            Porosity = 0.3
+            PSlowness = 2000
+            PSlownessUnit = m/s
+            YoungModulus = 10
+            YoungModulusUnit = Mpsi
+            PoissonRatio = 0.35
+            TopDepth = 100
+            BottomDepth = 135
+
+        Returns
+        -------
+        Log
+            A log containing the shear modulus, or None if the process failed.
+        """
+        return Log(self._dispatch.ShearModulus(config))
+      
+    def dynamic_poisson_ratio(self, config=None):
+        """Computes the dynamic poisson ratio using the method and parameters specified in the configuration file.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+                [DynamicPoissonRatio]
+                ; Method : one of : 0 (constant), 1 (slowness, for all rocks), 2 (Abbas, for shales), 3 (Khandelwal, for all rocks), 4 (Edimann, for sandstones), 5 (Yale and Jamieson, for carbonates); default = 1
+                ; Constant : log name or value, no unit (Method 0)
+                ; PSlowness : log name or value (Methods 1 to 3); default = 300
+                ; PSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft; default = us/ft
+                ; SSlowness : log name or value (Method 1); default = 500
+                ; SSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft; default = us/ft
+                ; Porosity : log name or value, as a fraction (Methods 4 and 5); default = 0.2
+                ; TopDepth and BottomDepth: depth range. If equal, the full depth range is considered
+
+                Method = 1
+                Constant = 0.2
+                PSlowness = P Slowness
+                PSlownessUnit = us/ft
+                SSlowness = S Slowness
+                SSlownessUnit = us/ft
+                Porosity = 0.3
+
+        Returns
+        -------
+        Log
+            A log containing the dynamic poisson ratio, or None if the process failed.
+        """
+        return Log(self._dispatch.DynamicPoissonRatio(config))
+      
+    def friction_angle(self, config=None):
+        """Computes the friction angle using the method and parameters specified in the configuration file.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+            [FrictionAngle]
+            ; Method : one of : 0 (constant), 1 (Weingarten and Perkins, for sandstones), 2 (Ameen, for carbonates), 3 (Lal, for shales); default = 0
+            ; ConstantOrLog : log or value, in degrees (Method 0); default = 0
+            ; Porosity : log or value, as a fraction (Methods 1 and 2); default = 0.2
+            ; PSlowness : log or value (Method 3); default = 2
+            ; PSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft, default m/s
+            ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
+
+            Method = 1
+            ConstantOrLog = 20
+            Porosity = 0.3
+            PSlowness = DTCO
+            PSlownessUnit = us/ft
+            TopDepth = 100
+            BottomDepth = 135
+
+            Unlike the other geomechanics processes, the constant value for this
+            process is set with the ``ConstantOrLog`` key, not ``Constant``. A
+            ``Constant`` key is ignored and the default of 0 degrees is used.
+
+        Returns
+        -------
+        Log
+            A log containing the friction angle, or None if the process failed.
+        """
+        return Log(self._dispatch.FrictionAngle(config))
+      
+    def comp_wave_velocity(self, config=None):
+        """Computes the compressional wave velocity using the method and parameters specified in the configuration file.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+            [CompWaveVelocity]
+            ; method : one of : 0 (constant), 1 (Christensen and Stanley, for all types of rocks), 2 (Lindseth, for sedimentary rocks), 3 (Christensen, for ultrabasic volcanic rocks), 4 (Yasar and Erdogan, for carbonates); default = 0
+            ; OutputUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft, default : km/s
+            ; ConstantOrLog : log or value
+            ; ConstantUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft, default : km/s
+            ; Density : log or value
+            ; DensityUnit : one of : g/cc, g/cm3, kg/m3, lb/ft3, lb/in3, lb/gal, kg/l, default : g/cc
+            ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
+
+            Method = 1
+            OutputUnit = m/s
+            ConstantOrLog = 1700
+            ConstantUnit = m/s
+            Density = 2.5
+            DensityUnit = g/cc
+            TopDepth = 100
+            BottomDepth = 135
+
+        Returns
+        -------
+        Log
+            A log containing the compressional wave velocity, or None if the process failed.
+        """
+        return Log(self._dispatch.CompWaveVelocity(config))
+      
+      
+    def bulk_modulus(self, config=None):
+        """Computes the bulk modulus using the method and parameters specified in the configuration file.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+            [BulkModulus]
+            ; Method : one of : 0 (constant), 1 (Khair, for sandstone), 2 (Abbas, for sandstone), 3 (Elastic, for all rocks); default = 0
+            ; OutputUnit : one of : GPa, MPa, Pa, bar, psi, atm, Mpsi, N/m2
+            ; ConstantOrLog : log name or value (Method 0); default = 0
+            ; ConstantUnit : one of : GPa, MPa, Pa, bar, psi, atm, Mpsi, N/m2
+            ; Porosity : log name or value, as a fraction 0-1 (Methods 1 and 2); default = 0.2
+            ; TopDepth and BottomDepth in meters. If equal, the full depth range is considered
+            ; YoungModulus : log name or value (Method 3); default = 100
+            ; YoungModulusUnit : one of : GPa, MPa, Pa, bar, psi, atm, Mpsi, N/m2
+            ; PoissonRatio : log name or value, no unit (Method 3); default = 0.25
+
+            Method = 1
+            OutputUnit = GPa
+            ConstantOrLog = 0.2
+            ConstantUnit = GPa
+            Porosity = 0.2
+            YoungModulus = E_DYN
+            YoungModulusUnit = psi
+            PoissonRatio = POISSON_DYN
+            TopDepth = 100
+            BottomDepth = 135
+
+        Returns
+        -------
+        Log
+            A log containing the bulk modulus, or None if the process failed.
+        """
+        return Log(self._dispatch.BulkModulus(config))
+
+    def biot(self, config=None):
+        """Computes the biot coefficient using the method and parameters specified in the configuration file.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+                [Biot]
+                ; Method : one of : 0 (constant), 1 (Zimmerman, for porous rocks), 3 (Jizba, for sandstones), 4 (Krief, for porous rocks), 5 (Lee, for unconsolidated rocks); default = 0
+                ; (2 is not supported)
+                ; ConstantOrLog : log name or value, between 0 and 1 (Method 0); default = 0
+                ; Porosity : log name or value, as a fraction (Methods 1, 3, 4, 5); default = 0.2
+                ; SSlowness : log name or value (Method 1); default = 2000
+                ; SSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft; default = m/s
+                ; MatrixSSlowness : log name or value (Method 1); default = 2000
+                ; MatrixSSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft; default = m/s
+                ; FluidDensity : log name or value (Method 1); default = 1
+                ; FluidDensityUnit : one of : g/cc, g/cm3, kg/m3, lb/ft3, lb/in3, lb/gal, kg/l; default = g/cc
+                ; MatrixDensity : log name or value (Method 1); default = 2.7
+                ; MatrixDensityUnit : one of : g/cc, g/cm3, kg/m3, lb/ft3, lb/in3, lb/gal, kg/l; default = g/cc
+                ; TopDepth and BottomDepth: depth range. If equal, the full depth range is considered
+
+                Method = 1
+                Constant = 0.2
+                SSlowness = 2000
+                SSlownessUnit = m/s
+                Porosity = 0.3
+                FluidDensityUnit = g/cc
+                FluidDensity = 1
+                MatrixSSlownessUnit = m/s
+                MatrixSSlowness = 2000
+                MatrixDensityUnit = g/cc
+                MatrixDensity = 2.7
+                TopDepth = 100
+                BottomDepth = 135
+
+        Returns
+        -------
+        Log
+            A log containing the biot coefficient (no unit, between 0 and 1), or None if the process failed.
+        """
+        return Log(self._dispatch.Biot(config))
+      
+    def UCS(self, config=None):
+        """Computes the uniaxial compressive strength using the method and parameters specified in the configuration file.
+
+        Parameters
+        ----------
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+             .. code-block:: ini
+
+            [UCS]
+                ; Method : one of :
+                ;   0 (constant), 1 (McNally, for sandstones), 2 (Bradford, for sandstones),
+                ;   3 (Militzer, for limestones and dolomites), 4 (Plumb, for sandstones), 5 (Golubev, for carbonates),
+                ;   6 (Chang (1), for shales), 7 (Horsud, for shales), 8 (Nygaard and Hareland, for shales),
+                ;   9 (Edimann, for sandstones), 10 (Vernik, for sandstones), 11 (Freyburg, for sandstones),
+                ;   12 (Chang (2), for shales), 13 (Chang (1), for sandstones), 14 (Chang (2), for sandstones),
+                ;   15 (Nygaard and Hareland, for sandstones), 16 (Chang (3), for sandstones), 17 (Lal, for shales),
+                ;   18 (Moos, for sandstones), 19 (Horsud (2), for shales); default = 0
+                ; OutputUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2; default = MPa
+                ; Constant : log or value (Method 0)
+                ; ConstantUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2; default = MPa
+                ; PSlowness : log or value (Methods 1, 3, 5, 6, 8, 11, 12, 14 to 19); default = 300
+                ; PSlownessUnit : one of : m/s, ft/s, km/s, us/ft, us/m, ft/us, uSec/ft; default = us/ft
+                ; DynamicYoungModulus : log or value (Methods 2, 4, 7, 13); default = 40
+                ; DynamicYoungModulusUnit : one of : GPa, MPa, Pa, bar, atm, psi, Mpsi, N/m2; default = MPa
+                ; Porosity : log or value, as a fraction (Methods 9, 10); default = 0.2
+                ; Density : log or value (Methods 16, 18); default = 2
+                ; DensityUnit : one of : g/cc, g/cm3, kg/m3, lb/ft3, lb/in3, lb/gal, kg/l; default = g/cc
+                ; TopDepth and BottomDepth: depth range. If equal, the full depth range is considered
+
+            Method = 1
+            OutputUnit = MPa
+            Constant = 100
+            ConstantUnit = MPa
+            Porosity = 0.3
+            PSlowness = 2000
+            PSlownessUnit = m/s
+            DynamicYoungModulus = 10
+            DynamicYoungModulusUnit = Mpsi
+            Density = 2.5
+            DensityUnit = g/cc
+            TopDepth = 100
+            BottomDepth = 135
+
+        Returns
+        -------
+        Log
+            A log containing the uniaxial compressive strength, or None if the process failed.
+        """
+        return Log(self._dispatch.UCS(config))
+
+    def fracture_length(self, log=None, prompt_user=None, config=None):
+        """Computes the length ratio (length of the partial sinusoid/length of the total sinusoid) for the selected categories of fracture in a structure log.
+        Returns a mud log. Each bar has a value between 0 and 1, representing the length ratio of a fracture (1 if the fracture is an entire sinusoid, less than 1 if the sinusoid is partial).
+
+        Parameters
+        ----------
+        log : int or str, optional
+            Zero based index or title of the structure log.
+            If not provided, the process returns None.
+        prompt_user : bool, optional
+            Whether dialog boxes are displayed to interact with the user.
+            If set to ``False`` the processing parameters will be retrieved from the specified
+            configuration.  If no configuration has been specified, default values will be used.
+            Default is True.
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+            .. code-block:: ini
+
+                [FractureLength]
+                ; input : log (structure log), attribute name and attribute values
+                ; output : length ratio mud log
+
+                AttributeName1 = Type
+                AttributeValues1 = 2, 3, 4
+                TopDepth = 0
+                BottomDepth = 100
+
+        Returns
+        -------
+        Log
+            A mud log of the resulting length ratios
+        """
+
+        return Log(self._dispatch.FractureLength(log, prompt_user, config))
+
+    def d_exponent(self, log=None, prompt_user=None, config=None):
+        """ Computes the D-Exponent using the Rate of Penetration, Rotary Speed, Weight on Bit and Bit Diameter.
+        If the user wants to take into account the variations of the fluid density, a correction can be applied using the Normal Pressure Gradient and the Mud Weight.
+        Returns a Well Log containing the (corrected) D-Exponent.
+        Parameters
+        ----------
+        log : int or str, optional
+            Zero based index or title of the Rate of Penetration (ROP) log (SingleLog).
+        prompt_user : bool, optional
+            Whether dialog boxes are displayed to interact with the user.
+            If set to ``False`` the processing parameters will be retrieved from the specified
+            configuration.  If no configuration has been specified, default values will be used.
+            Default is True.
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+            .. code-block:: ini
+                [D-Exponent]
+                RotarySpeed = value, single log
+                RotarySpeedUnit = rpm, deg/sec, rad/sec
+                WOB = value, single log
+                WOBUnit = lb, kg, tonne, klb
+                BitDiameter = value, single log
+                BitDiameterUnit = inch, cm, mm
+                Correction = True, False
+                NormPressureGrad = value, single log
+                NormPressureGradUnit = ppg, psi/ft, kPa/m, Pa/m, bar/m, g/cc, lb/ft3, kg/m3, lb/gal
+                MudWeight = value, single log
+                MudWeightUnit = ppg, psi/ft, kPa/m, Pa/m, bar/m, g/cc, lb/ft3, kg/m3, lb/gal
+        Returns
+        -------
+        Log
+            A new Well Log corresponding to the (corrected) D-Exponent, or None if the process failed.
+        """
+
+        return Log(self._dispatch.DExponent(log, prompt_user, config))
+
+    def fracture_height(self, log=None, prompt_user=None, config=None):
+        """Computes the height for the selected categories of fracture in a structure log.
+        Returns a mud log. Each bar corresponds to the height of a fracture (or of an offset if it's a partial fracture). The log's unit can be defined by the user (by default it's in mm).
+        Parameters
+        ----------
+        log : int or str, optional
+            Zero based index or title of the structure log.
+            If not provided, the process returns None.
+        prompt_user : bool, optional
+            Whether dialog boxes are displayed to interact with the user.
+            If set to ``False`` the processing parameters will be retrieved from the specified
+            configuration.  If no configuration has been specified, default values will be used.
+            Default is True.
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+            .. code-block:: ini
+                [FractureHeight]
+                ; input : log (structure log), caliper (log or float), depth of image (log or float), caliper unit, output log unit, attribute name and attribute values
+                ; caliper unit : mm, inch
+                ; height unit : mm, cm, ft, m, inch
+                ; output : mud log
+                Caliper=100
+                DepthOfImage=0
+                CaliperUnit=mm
+                HeightUnit=mm
+                AttributeName1 = Type
+                AttributeValues1 = 2, 3, 4
+        Returns
+        -------
+        Log or None
+            A mud log of the resulting fracture heights, or None if the process failed.
+        """
+
+        return Log(self._dispatch.FractureHeight(log, prompt_user, config))
+
+    def spectrum(self, log=None):
+        """Creates a new FWSLog corresponding to the spectrum of the input log (FWSLog).
+
+        Parameters
+        ----------
+        log : str or int
+            The title or the zero based index of the FWSLog used to create the spectrum log from.
+
+        Returns
+        -------
+        Log
+            A FWS log corresponding to the spectrum of the input log, or None if the process failed.
+        """
+        return Log(self._dispatch.Spectrum(log))
 
     def drift_correction(self, log_src=None, log_temp=None, prompt_user=None, config=None):
         """Corrects the peak shifts in a spectral (FWS) log caused by temperature changes.
