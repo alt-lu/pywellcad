@@ -25,7 +25,7 @@ class Borehole(DispatchWrapper):
                          "CreateLinkedLog", "DipTrend", "OverburdenPressure", "PorePressure", "HorzStressMin", "HorzStressMax",
                          "HydrostaticPressure", "DensityEx",  "StaticYoungModulus", "DynamicYoungModulus", "TensileStrength",
                          "ShearWaveVelocityEx", "ShearModulus", "DynamicPoissonRatio", "FrictionAngle", "CompWaveVelocity", 
-                         "BulkModulus", "Biot", "UCS", "FractureLength", "DExponent", "FractureHeight")
+                         "BulkModulus", "Biot", "UCS", "FractureLength", "DExponent", "FractureHeight", "Spectrum")
 
     @property
     def name(self):
@@ -5482,3 +5482,18 @@ class Borehole(DispatchWrapper):
         """
 
         return Log(self._dispatch.FractureHeight(log, prompt_user, config))
+
+    def spectrum(self, log=None):
+        """Creates a new FWSLog corresponding to the spectrum of the input log (FWSLog).
+
+        Parameters
+        ----------
+        log : str or int
+            The title or the zero based index of the FWSLog used to create the spectrum log from.
+
+        Returns
+        -------
+        Log
+            A FWS log corresponding to the spectrum of the input log, or None if the process failed.
+        """
+        return Log(self._dispatch.Spectrum(log))

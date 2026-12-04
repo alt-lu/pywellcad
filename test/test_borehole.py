@@ -393,6 +393,22 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         linked_linked_log.get_litho_bed(3).litho_code = original_litho_code
         linked_linked_log.name = "Litho"
 
+    def test_spectrum(self):
+        nb_of_logs = self.classic_borehole.nb_of_logs
+        spectrum_log = self.classic_borehole.spectrum("Sonic")
+        self.assertIsNotNone(spectrum_log)
+        self.addCleanup(self.classic_borehole.remove_log, spectrum_log.name)
+        self.assertIsInstance(spectrum_log, wellcad.com.Log)
+        self.assertEqual(self.classic_borehole.nb_of_logs, nb_of_logs + 1)
+        self.assertEqual(spectrum_log.name, "Sonic - Spectrum")
+
+    def test_spectrum_invalid_input(self):
+        nb_of_logs = self.classic_borehole.nb_of_logs
+        self.assertIsNone(self.classic_borehole.spectrum("DoesNotExist"))
+        self.assertIsNone(self.classic_borehole.spectrum("Sonic - E1"))                     # not an FWS log
+        self.assertIsNone(self.classic_borehole.spectrum(self.classic_borehole.nb_of_logs))  # needs Blocker 2 fix
+        self.assertEqual(self.classic_borehole.nb_of_logs, nb_of_logs)
+        
     def test_fracture_height(self):
         # Select a structure log
         nb_of_logs = self.survey_borehole.nb_of_logs
@@ -541,6 +557,7 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
     def _restore_positions(self, logs, saved):
         for l, (left, right) in zip(logs, saved):
             l.left_position, l.right_position = left, right
+            
     def test_d_exponent(self):
         nb_of_logs = self.rop_borehole.nb_of_logs
         config = ("RotarySpeed=100, RotarySpeedUnit=rpm, WOB=10000, WOBUnit=lb, "
