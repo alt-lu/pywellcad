@@ -25,7 +25,7 @@ class Borehole(DispatchWrapper):
                          "CreateLinkedLog", "DipTrend", "OverburdenPressure", "PorePressure", "HorzStressMin", "HorzStressMax",
                          "HydrostaticPressure", "DensityEx",  "StaticYoungModulus", "DynamicYoungModulus", "TensileStrength",
                          "ShearWaveVelocityEx", "ShearModulus", "DynamicPoissonRatio", "FrictionAngle", "CompWaveVelocity", 
-                         "BulkModulus", "Biot", "UCS", "FractureLength", "DExponent", "FractureHeight", "Spectrum")
+                         "BulkModulus", "Biot", "UCS", "FractureLength", "DExponent", "FractureHeight", "Spectrum", "DriftCorrection")
 
     @property
     def name(self):
@@ -5497,3 +5497,40 @@ class Borehole(DispatchWrapper):
             A FWS log corresponding to the spectrum of the input log, or None if the process failed.
         """
         return Log(self._dispatch.Spectrum(log))
+
+    def drift_correction(self, log_src=None, log_temp=None, prompt_user=None, config=None):
+        """Corrects the peak shifts in a spectral (FWS) log caused by temperature changes.
+        Return a new FWSLog, which corresponds to the corrected version of the FWSLog used as input.
+
+        Parameters
+        ----------
+        log_src : int or str, optional
+            Zero based index or title of the source log (FWSLog).
+            If not provided, the process returns None if prompt_user is False.
+        log_temp : int or str, optional
+            Zero based index or title of the temperature log (WellLog or MudLog).
+            If not provided, the process returns None if prompt_user is False.
+        prompt_user : bool, optional
+            Whether dialog boxes are displayed to interact with the user.
+            If set to ``False`` the processing parameters will be retrieved from the specified
+            configuration.  If no configuration has been specified, default values will be used.
+            Default is True.
+        config : str, optional
+            Path to a configuration file or a parameter string. The
+            configuration file can contain the following options:
+
+            .. code-block:: ini
+                [DriftCorrection]
+                ; input : source log (FWSLog), temperature log (WellLog or MudLog), Stations (temp1, peak11, peak12, temp2, peak21, peak22, ...)
+                ; output : new corrected source log (FWSLog)
+                ; Stations are groups of three values: temperature, peak 1 bin, peak 2 bin. At least two stations are required and
+                ; the number of values must be a multiple of 3. Set peak 2 to -999 to apply a constant shift for that station. Stations
+                ; must be sorted by increasing temperature.
+                Stations = 10.58, 125, 136, 12.24, 134, 184
+        Returns
+        -------
+        Log
+            A new FWSLog corresponding to the corrected version of the source log, or None if the process failed.
+        """
+
+        return Log(self._dispatch.DriftCorrection(log_src, log_temp, prompt_user, config))

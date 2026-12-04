@@ -393,6 +393,26 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         linked_linked_log.get_litho_bed(3).litho_code = original_litho_code
         linked_linked_log.name = "Litho"
 
+    def test_drift_correction(self):
+        # Prepare the stations (temp, peak1, peak2) in the config
+        config = "Stations=10.58, 125, 136, 12.24, 134, 184"
+        nb_of_logs = self.classic_borehole.nb_of_logs
+
+        # Apply the drift correction process
+        corrected_log = self.classic_borehole.drift_correction("Sonic", "Sonic - E1", False, config)
+
+        # Verify that a new log has been added to the borehole document
+        self.assertIsNotNone(corrected_log)
+        self.addCleanup(self.classic_borehole.remove_log, corrected_log.name)
+        self.assertEqual(self.classic_borehole.nb_of_logs, nb_of_logs + 1)
+        self.assertEqual(corrected_log.name, "Sonic - Drift Corrected")
+
+    def test_drift_correction_invalid_stations(self):
+        # 5 values: not a multiple of 3
+        nb_of_logs = self.classic_borehole.nb_of_logs
+        result = self.classic_borehole.drift_correction("Sonic", "Sonic - E1", False, "Stations=10, 125, 136, 12, 134")
+        self.assertIsNone(result)
+        self.assertEqual(self.classic_borehole.nb_of_logs, nb_of_logs)
     def test_spectrum(self):
         nb_of_logs = self.classic_borehole.nb_of_logs
         spectrum_log = self.classic_borehole.spectrum("Sonic")
