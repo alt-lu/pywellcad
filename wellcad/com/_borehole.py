@@ -27,6 +27,9 @@ class Borehole(DispatchWrapper):
                          "ShearWaveVelocityEx", "ShearModulus", "DynamicPoissonRatio", "FrictionAngle", "CompWaveVelocity", 
                          "BulkModulus", "Biot", "UCS", "FractureLength", "DExponent", "FractureHeight", "Spectrum", "DriftCorrection")
 
+    def __iter__(self):
+        return (self.get_log(i) for i in range(self.nb_of_logs))
+
     @property
     def name(self):
         """str: The title of a borehole document."""
