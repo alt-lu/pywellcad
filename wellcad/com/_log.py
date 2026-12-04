@@ -2775,6 +2775,8 @@ class Log(DispatchWrapper):
     def nb_of_attributes(self):
         """int: The number of attributes associated to the Structure/Breakout/Lineation Log."""
         return self._dispatch.NbOfAttributes
+
+    @property
     def top_arrow_shape(self):
         """int: The index of the top arrow shape.
         0: None
@@ -3408,7 +3410,7 @@ class Log(DispatchWrapper):
     def contact_dictionary(self, dictionary):
         self._dispatch.ContactDictionary = dictionary._dispatch
 
-        @property
+    @property
     def drawing_mode(self):
         """int: The index of the drawing mode.
         1: All slices in interval superimposed
