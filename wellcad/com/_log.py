@@ -12,6 +12,7 @@ from ._marker_item import MarkerItem
 from ._stacking_pattern_item import StackingPatternItem
 from ._cross_section_box import CrossSectionBox
 from ._litho_dictionary import LithoDictionary
+from ._attribute_dictionary import AttributeDictionary
 from ._classifier_dictionary import ClassifierDictionary
 
 class Log(DispatchWrapper):
@@ -3072,3 +3073,17 @@ class Log(DispatchWrapper):
     def curves_count(self, count):
         self._dispatch.CurvesCount = count
 
+    def get_attribute_dictionary(self, name):
+        """The dictionary of the attribute.
+
+        Parameters
+        ----------
+        name : str
+            The name of the attribute.
+
+        Returns
+        -------
+        AttributeDictionary or None
+            The AttributeDictionary for the corresponding attribute name, or None if the process failed.
+        """
+        return AttributeDictionary(self._dispatch.GetAttributeDictionary(name))
