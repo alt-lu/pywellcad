@@ -50,6 +50,8 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         cls.lineation_log = cls.lineation_borehole.get_log("Lineations")
         cls.rgb_log = cls.lineation_borehole.get_log("OPTV (High side)")
         cls.log_3d_lin = cls.lineation_borehole.get_log("3D Log")
+        cls.log_3d = cls.fmi_borehole.get_log("FMI")
+        cls.fmi_mean = cls.fmi_borehole.get_log("FMI mean")
 
         cls.litho_borehole = cls.app.open_borehole(str(cls.sample_path / "Core Description.wcl"))
         cls.core_desc_log = cls.litho_borehole.get_log("Bio qualifier")
@@ -1235,8 +1237,8 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
 
     def test_left_right_border(self):
         # verify that the left border is the "RHOB" and that the right border is the "NPHI" log
-        self.assertEqual(self.shading_log.get_left_border, "RHOB")
-        self.assertEqual(self.shading_log.get_right_border, "NPHI")
+        self.assertEqual(self.shading_log.left_border, "RHOB")
+        self.assertEqual(self.shading_log.right_border, "NPHI")
 
         # change the left border to "- log border -" and the right border to "RHOB"
         self.shading_log.set_left_right_border("-log border-", "RHOB")
