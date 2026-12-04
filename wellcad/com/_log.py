@@ -12,6 +12,7 @@ from ._marker_item import MarkerItem
 from ._stacking_pattern_item import StackingPatternItem
 from ._cross_section_box import CrossSectionBox
 from ._litho_dictionary import LithoDictionary
+from ._contact_dictionary import ContactDictionary
 from ._attribute_dictionary import AttributeDictionary
 from ._classifier_dictionary import ClassifierDictionary
 
@@ -3087,3 +3088,27 @@ class Log(DispatchWrapper):
             The AttributeDictionary for the corresponding attribute name, or None if the process failed.
         """
         return AttributeDictionary(self._dispatch.GetAttributeDictionary(name))
+
+    def attach_contact_dictionary(self, dictionary):
+        """Attaches a new contact library (\*.ctd file) to a Litho, Strata or Marker Log.
+
+        Parameters
+        ----------
+        dictionary : str
+            path and name of the .CTD file to attach
+
+        Returns
+        -------
+        ContactDictionary
+            The ContactDictionary object
+        """
+        return ContactDictionary(self._dispatch.AttachContactDictionary(dictionary))
+
+    @property
+    def contact_dictionary(self):
+        """ContactDictionary: The contact database used by the log (Litho/Strata/Marker Log)."""
+        return ContactDictionary(self._dispatch.ContactDictionary)
+
+    @contact_dictionary.setter
+    def contact_dictionary(self, dictionary):
+        self._dispatch.ContactDictionary = dictionary._dispatch

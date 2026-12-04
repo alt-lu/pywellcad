@@ -61,6 +61,7 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
 
         cls.nmr_borehole = cls.app.open_borehole(str(cls.sample_path / "NMR Demo.WCL"))
         cls.percentage_log = cls.nmr_borehole.get_log("Fluid Volumes")
+        cls.contact_dict = str(cls.fixture_path / "Bedding contacts.ctd")
         cls.classifier_dict = str(cls.fixture_path / "Classifier.cct")
 
     @classmethod
@@ -1351,6 +1352,36 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         # unknown names are ignored
         self.structure_log.remove_attribute("DoesNotExist")
         self.assertEqual(self.structure_log.nb_of_attributes, nb_init)
+
+    def test_attach_contact_dictionary(self):
+        # Copy the original litho log.
+        copied_litho_log = self.litho_borehole.add_log(self.litho_log)
+
+        # Update the litho dictionary.
+        new_contact_dict = copied_litho_log.attach_contact_dictionary(self.contact_dict)
+        self.assertIsInstance(new_contact_dict, wellcad.com.ContactDictionary)
+
+        # Delete the copied litho log.
+        self.litho_borehole.remove_log(copied_litho_log.name)
+
+    def test_contact_dictionary(self):
+        # Attach a new contact dictionary to the lithological log
+        new_contact_dict = self.litho_log.attach_contact_dictionary(self.contact_dict)
+        self.assertIsInstance(new_contact_dict, wellcad.com.ContactDictionary)
+
+        # Get the contact dictionary of this log
+        cont_dict = self.litho_log.contact_dictionary
+        self.assertIsInstance(cont_dict, wellcad.com.ContactDictionary)
+
+        # Create a new lithological log
+        new_litho_log = self.litho_borehole.insert_new_log(7)
+
+        # Use the dictionary for this log
+        new_litho_log.contact_dictionary = cont_dict
+        self.assertEqual(cont_dict.name, new_litho_log.contact_dictionary.name)
+
+        # Delete the new litho log.
+        self.litho_borehole.remove_log(new_litho_log.name)
 
 if __name__ == '__main__':
     unittest.main()

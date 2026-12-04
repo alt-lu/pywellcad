@@ -21,6 +21,8 @@ from ._stacking_pattern_item import StackingPatternItem
 from ._litho_dictionary import LithoDictionary
 from ._litho_pattern import LithoPattern
 from ._fossil_item import FossilItem
+from ._contact_dictionary import ContactDictionary
+from ._contact import Contact
 from ._attribute_dictionary import AttributeDictionary
 from ._attribute_category import AttributeCategory
 from ._classifier_dictionary import ClassifierDictionary
