@@ -4384,6 +4384,7 @@ class Borehole(DispatchWrapper):
 
     def spectrum(self, log=None):
         """Creates a new FWSLog corresponding to the spectrum of the input log (FWSLog).
+
         Parameters
         ----------
         log : str or int
@@ -4392,6 +4393,6 @@ class Borehole(DispatchWrapper):
         Returns
         -------
         Log
-            A FWS log corresponding to the spectrum of the input log.
+            A FWS log corresponding to the spectrum of the input log, or None if the process failed.
         """
         return Log(self._dispatch.Spectrum(log))

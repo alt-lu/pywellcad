@@ -363,12 +363,20 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         linked_linked_log.name = "Litho"
 
     def test_spectrum(self):
-        # Apply the spectrum process on the sonic log
         nb_of_logs = self.classic_borehole.nb_of_logs
-        self.classic_borehole.spectrum("Sonic")
+        spectrum_log = self.classic_borehole.spectrum("Sonic")
+        self.assertIsNotNone(spectrum_log)
+        self.addCleanup(self.classic_borehole.remove_log, spectrum_log.name)
+        self.assertIsInstance(spectrum_log, wellcad.com.Log)
+        self.assertEqual(self.classic_borehole.nb_of_logs, nb_of_logs + 1)
+        self.assertEqual(spectrum_log.name, "Sonic - Spectrum")
 
-        # Verify that a new log (spectrum) has been added to the borehole document
-        self.assertGreater(self.classic_borehole.nb_of_logs, nb_of_logs)
+    def test_spectrum_invalid_input(self):
+        nb_of_logs = self.classic_borehole.nb_of_logs
+        self.assertIsNone(self.classic_borehole.spectrum("DoesNotExist"))
+        self.assertIsNone(self.classic_borehole.spectrum("Sonic - E1"))                     # not an FWS log
+        self.assertIsNone(self.classic_borehole.spectrum(self.classic_borehole.nb_of_logs))  # needs Blocker 2 fix
+        self.assertEqual(self.classic_borehole.nb_of_logs, nb_of_logs)
 
 if __name__ == '__main__':
     unittest.main()
