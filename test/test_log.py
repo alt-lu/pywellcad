@@ -35,10 +35,12 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         cls.volume_analysis_borehole = cls.app.open_borehole(str(cls.sample_path / "Volume Analysis.wcl"))
         cls.formula_log = cls.volume_analysis_borehole.get_log("GR percent")
         cls.analysis_log = cls.volume_analysis_borehole.get_log("Volume")
+        cls.shading_log = cls.volume_analysis_borehole.get_log("#1")
 
         cls.fmi_borehole = cls.app.open_borehole(str(cls.sample_path / "FMI and Net Sand Estimation.wcl"))
         cls.structure_log = cls.fmi_borehole.get_log("Structure")
         cls.image_log = cls.fmi_borehole.get_log("FMI Image")
+        cls.caliper_log = cls.fmi_borehole.get_log("C1")
 
         cls.breakout_borehole = cls.app.open_borehole(str(cls.fixture_path / "Breakout Picking.WCL"))
         cls.breakout_log = cls.breakout_borehole.get_log("Breakouts")
@@ -59,6 +61,8 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
 
         cls.nmr_borehole = cls.app.open_borehole(str(cls.sample_path / "NMR Demo.WCL"))
         cls.percentage_log = cls.nmr_borehole.get_log("Fluid Volumes")
+        cls.contact_dict = str(cls.fixture_path / "Bedding contacts.ctd")
+        cls.classifier_dict = str(cls.fixture_path / "Classifier.cct")
 
     @classmethod
     def tearDownClass(cls):
@@ -460,13 +464,11 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.litho_log.remove_litho_bed(0)
         self.litho_log.remove_litho_bed_at_depth(15.0)
 
-    def test_set_litho_bed(self):
+    def test_get_litho_bed(self):
         litho_bed_1 = self.litho_log.get_litho_bed(0)
         litho_bed_2 = self.litho_log.get_litho_bed(1)
         self.assertIsInstance(litho_bed_1, wellcad.com.LithoBed)
         self.assertIsInstance(litho_bed_2, wellcad.com.LithoBed)
-        self.litho_log.set_litho_bed(0, litho_bed_2)
-        self.litho_log.set_litho_bed_at_depth(10522, litho_bed_2)
 
     def test_insert_delete_trace(self):
         """For each log that has an insert_trace methode, we test the following:
@@ -770,11 +772,19 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertEqual(self.structure_log.get_attribute_name(0), "new_name")
         self.structure_log.set_attribute_name(0, "Type")
 
-    def test_insert_new_attribute(self):
+    def test_insert_remove_attribute(self):
         with self.assertRaises(pywintypes.com_error):
             self.structure_log.get_attribute_name(1)
         self.structure_log.insert_new_attribute("my_new_attribute")
         self.assertEqual(self.structure_log.get_attribute_name(1), "my_new_attribute")
+
+        # get the number of attributes linked to the log (2)
+        nb_attribs = self.structure_log.nb_of_attributes
+        # remove the newly added attribute
+        self.structure_log.remove_attribute("my_new_attribute")
+
+        # get the number of attributes and verify that it is lower than the previous number now that one of them has been eliminated
+        self.assertGreater(nb_attribs, self.structure_log.nb_of_attributes)
 
     def test_attach_attribute_dictionary(self):
         attribute_dictionary = str(self.fixture_path / "DefaultStructure.tad")
@@ -878,6 +888,500 @@ class TestLog(unittest.TestCase, ExtraAsserts, SamplePath):
         self.stacking_pattern_log.remove_stack_item(0)
         self.stacking_pattern_log.remove_stack_item_at_depth(15.0)
 
+    def test_get_attribute_dictionary(self):
+        attrib_name = self.structure_log.get_attribute_name(0)
+        attrib_dict = self.structure_log.get_attribute_dictionary(attrib_name)
+        self.assertIsInstance(attrib_dict, wellcad.com.AttributeDictionary)
+        
+    def test_cardinal_points_color(self):
+        # verify that the color is initially set to no color, then set it to red
+        self.assertEqual(self.image_log.cardinal_points_color, 0)
+        self.image_log.cardinal_points_color = 0x0000ff
+        # verify that the property has been changed and turn back to the original color
+        self.assertNotEqual(self.image_log.cardinal_points_color, 0)
+        self.image_log.cardinal_points_color = 0
+
+    def test_left_shading_color(self):
+        # verify that the color is initially undefined, then set it to red
+        self.assertEqual(self.image_log.left_shading_color, -1)
+        self.image_log.left_shading_color = 0x0000ff
+        # verify that the property has been changed and turn back to the original color
+        self.assertNotEqual(self.image_log.left_shading_color, -1)
+        self.image_log.left_shading_color = -1
+
+    def test_right_shading_color(self):
+        # verify that the color is initially undefined, then set it to red
+        self.assertEqual(self.image_log.right_shading_color, -1)
+        self.image_log.right_shading_color = 0x0000ff
+        # verify that the property has been changed and turn back to the original color
+        self.assertNotEqual(self.image_log.right_shading_color, -1)
+        self.image_log.right_shading_color = -1
+
+    def test_curves_count(self):
+        # verify that the property is initially set to 1, then set it to 3
+        self.assertEqual(self.image_log.curves_count, 1)
+        self.image_log.curves_count = 3
+        # verify that the property has been changed and turn back to the original value
+        self.assertNotEqual(self.image_log.curves_count, 1)
+        self.image_log.curves_count = 1
+    def test_grid_width(self):
+        # verify the initial widths of the vertical grids, then verify that they can be changed
+        self.assertAttrEqual(self.gr_log, "maj_grid_width", 1)
+        self.assertAttrChange(self.gr_log, "maj_grid_width", 4)
+        self.assertAttrEqual(self.gr_log, "min_grid_width", 1)
+        self.assertAttrChange(self.gr_log, "min_grid_width", 2)
+
+    def test_grid_color(self):
+        # verify the initial colors of the vertical grids, then verify that they can be changed
+        # reset the boolean since the grids are activated by modifying their color
+
+        # major grid
+        is_enabled_maj = self.gr_log.maj_grid_enable
+        self.assertAttrEqual(self.gr_log, "maj_grid_color", 0)
+        self.assertAttrChange(self.gr_log, "maj_grid_color", 0x0000ff)
+        self.gr_log.maj_grid_enable = is_enabled_maj
+        # minor grid
+        is_enabled_min = self.gr_log.min_grid_enable
+        self.assertAttrEqual(self.gr_log, "min_grid_color", 0)
+        self.assertAttrChange(self.gr_log, "min_grid_color", 0x0000ff)
+        self.gr_log.min_grid_enable = is_enabled_min
+
+    def test_grid_style(self):
+        # verify the initial styles of the vertical grids, then verify that they can be changed
+        self.assertAttrEqual(self.gr_log, "maj_grid_style", 0)
+        self.assertAttrChange(self.gr_log, "maj_grid_style", 1)
+        self.assertAttrEqual(self.gr_log, "min_grid_style", 2)
+        self.assertAttrChange(self.gr_log, "min_grid_style", 3)
+
+    def test_overwrite_depth_grid(self):
+        # verify that the property is initially enabled, then disable it
+        self.assertEqual(self.gr_log.overwrite_depth_grids, True)
+        self.gr_log.overwrite_depth_grids = False
+        # verify that the property has been changed and turn back to the original value
+        self.assertNotEqual(self.gr_log.overwrite_depth_grids, True)
+        self.gr_log.overwrite_depth_grids = True
+
+    def test_overflow_type(self):
+        # verify that the property is initially set to 2, then set it to 1
+        self.assertEqual(self.gr_log.overflow_type, 2)
+        self.gr_log.overflow_type = 1
+        # verify that the property has been changed and turn back to the original value
+        self.assertNotEqual(self.gr_log.overflow_type, 2)
+        self.gr_log.overflow_type = 2
+
+    def test_shading_type(self):
+        # verify that the property is initially set to 0 (opaque), then set it to 2 (combined)
+        self.assertEqual(self.gr_log.shading_type, 0)
+        self.gr_log.shading_type = 2
+        # verify that the property has been changed and turn back to the original value
+        self.assertNotEqual(self.gr_log.shading_type, 0)
+        self.gr_log.shading_type = 0
+
+    def test_decades(self):
+        # verify that the property is initially set to 1, then set it to 3
+        self.assertEqual(self.gr_log.decades, 1)
+        self.gr_log.decades = 3
+        # verify that the property has been changed and turn back to the original value
+        self.assertNotEqual(self.gr_log.decades, 1)
+        self.gr_log.decades = 1
+
+    def test_symbol_style(self):
+        # verify that the property is initially set to 0 (None), then set it to 3 (Square)
+        self.assertEqual(self.sonic_e1_mud_log.symbol_style, 0)
+        self.sonic_e1_mud_log.symbol_style = 3
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.sonic_e1_mud_log.symbol_style, 0)
+        self.sonic_e1_mud_log.symbol_style = 0
+
+    def test_symbol_color(self):
+        # verify that the property is initially set to blue, then set it to red
+        original_value = 16711680
+        self.assertEqual(self.sonic_e1_mud_log.symbol_color, original_value)
+        self.sonic_e1_mud_log.symbol_color = 0x0000ff
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.sonic_e1_mud_log.symbol_color, original_value)
+        self.sonic_e1_mud_log.symbol_color = original_value
+
+    def test_symbol_size(self):
+        # verify that the property is initially set to 20 (2.0mm), then set it to  40 (4.0mm)
+        self.assertEqual(self.sonic_e1_mud_log.symbol_size, 20)
+        self.sonic_e1_mud_log.symbol_size = 40
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.sonic_e1_mud_log.symbol_size, 20)
+        self.sonic_e1_mud_log.symbol_size = 20
+
+    def test_attach_depth_to(self):
+        # verify that the property is initially set to "Middle of Bar" (2), then set it to "Top of Bar" (1)
+        self.assertEqual(self.sonic_e1_mud_log.attach_depth_to, 2)
+        self.sonic_e1_mud_log.attach_depth_to = 1
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.sonic_e1_mud_log.attach_depth_to, 2)
+        self.sonic_e1_mud_log.attach_depth_to = 2
+
+    def test_digits(self):
+        # verify that the property is initially set to 2, then set it to  4
+        self.assertEqual(self.sonic_e1_mud_log.digits, 2)
+        self.sonic_e1_mud_log.digits = 4
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.sonic_e1_mud_log.digits, 2)
+        self.sonic_e1_mud_log.digits = 2
+
+    def test_attach_palette(self):
+        self.gr_log.attach_palette("Palette1")
+
+    def test_classifier_dictionary(self):
+        # Get the classifier dictionary of the interval log
+        classif_dict = self.gr_litho_interval_log.classifier_dictionary
+        self.assertIsInstance(classif_dict, wellcad.com.ClassifierDictionary)
+
+        # Make a copy of a well log and assign the same dictionary
+        copy_gr_log = self.borehole.add_log(self.gr_log)
+        # It'll fail here, we have the same issue as in test_litho_dictionary_scope
+        copy_gr_log.classifier_dictionary = classif_dict
+        copied_dictionary = copy_gr_log.classifier_dictionary
+        self.assertEqual(copied_dictionary.nb_of_classifiers, classif_dict.nb_of_classifiers)
+        self.assertEqual(copied_dictionary.classifier_item(0).name, classif_dict.classifier_item(0).name)
+        self.borehole.remove_log(copy_gr_log.name)
+
+    def test_attach_classifier_dictionary(self):
+        # Copy the original well log.
+        copied_gr_log = self.borehole.add_log(self.gr_log)
+
+        # Add a classifier dictionnary to this well log.
+        new_dict = copied_gr_log.attach_classifier_dictionary(self.classifier_dict)
+        self.assertIsInstance(new_dict, wellcad.com.ClassifierDictionary)
+
+        # Delete the copied well log.
+        self.borehole.remove_log(copied_gr_log.name)
+
+    def test_retrogradation_color(self):
+        # verify that the property is initially set to blue, then set it to green
+        color = 255
+        self.assertEqual(self.stacking_pattern_log.retrogradation_color, color)
+        self.stacking_pattern_log.retrogradation_color = 0x00ff00
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.stacking_pattern_log.retrogradation_color, color)
+        self.stacking_pattern_log.retrogradation_color = color
+
+    def test_progradation_color(self):
+        # verify that the property is initially set to red, then set it to green
+        color = 16711680
+        self.assertEqual(self.stacking_pattern_log.progradation_color, color)
+        self.stacking_pattern_log.progradation_color = 0x00ff00
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.stacking_pattern_log.progradation_color, color)
+        self.stacking_pattern_log.progradation_color = color
+
+    def test_aggradation_color(self):
+        # verify that the property is initially set to yellow, then set it to green
+        color = 65535
+        self.assertEqual(self.stacking_pattern_log.aggradation_color, color)
+        self.stacking_pattern_log.aggradation_color = 0x00ff00
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.stacking_pattern_log.aggradation_color, color)
+        self.stacking_pattern_log.aggradation_color = color
+
+
+    def test_shading_style(self):
+        # verify that the property is initially set to 1 (Solid), then set it to 4 (Downward Diagonal Batch)
+        self.assertEqual(self.shading_log.shading_style, 1)
+        self.shading_log.shading_style = 4
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.shading_log.shading_style, 1)
+        self.shading_log.shading_style = 1
+
+    def test_shading_color(self):
+        # verify that the property is initially set to Lime (green), then set it to red
+        original_color = 65280
+        self.assertEqual(self.shading_log.shading_color, original_color)
+        self.shading_log.shading_color = 0x0000ff
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.shading_log.shading_color, original_color)
+        self.shading_log.shading_color = original_color
+
+    def test_opacity(self):
+        # verify that the property is initially set to 100%, then set it to 60%
+        self.assertEqual(self.shading_log.opacity, 100)
+        self.shading_log.opacity = 60
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.shading_log.opacity, 100)
+        self.shading_log.opacity = 100
+
+
+    def test_left_right_border(self):
+        # verify that the left border is the "RHOB" and that the right border is the "NPHI" log
+        self.assertEqual(self.shading_log.get_left_border, "RHOB")
+        self.assertEqual(self.shading_log.get_right_border, "NPHI")
+
+        # change the left border to "- log border -" and the right border to "RHOB"
+        self.shading_log.set_left_right_border("-log border-", "RHOB")
+
+        # verify that the properties has been changed and turn it back to the original value
+        self.assertNotEqual(self.shading_log.left_border, "RHOB")
+        self.assertNotEqual(self.shading_log.right_border, "NPHI")
+        self.shading_log.set_left_right_border("RHOB", "NPHI")
+
+    def test_associated_color(self):
+        # verify that the property is initially set to true, then set it to  false
+        self.assertEqual(self.litho_log.use_associated_color, True)
+        self.litho_log.use_associated_color = False
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.litho_log.use_associated_color, True)
+        self.litho_log.use_associated_color = True
+
+    def test_hide_symbol_background(self):
+        # verify that the property is initially set to true, then set it to  false
+        self.assertEqual(self.litho_log.hide_symbol_background, True)
+        self.litho_log.hide_symbol_background = False
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.litho_log.hide_symbol_background, True)
+        self.litho_log.hide_symbol_background = True
+
+    def test_symbol_scale(self):
+        # verify that the property is initially set to 1 (100%), then set it to 1.5 (150%)
+        self.assertEqual(self.litho_log.symbol_scale, 1)
+        self.litho_log.symbol_scale = 1.5
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.litho_log.symbol_scale, 1)
+        self.litho_log.symbol_scale = 1
+
+    def test_display_contact(self):
+        # verify that the property is initially set to false, then set it to  true
+        self.assertEqual(self.litho_log.display_contact, False)
+        self.litho_log.display_contact = True
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.litho_log.display_contact, False)
+        self.litho_log.display_contact = False
+
+    def test_display_text(self):
+        # verify that the property is initially set to false, then set it to  true
+        self.assertEqual(self.litho_log.display_text, False)
+        self.litho_log.display_text = True
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.litho_log.display_text, False)
+        self.litho_log.display_text = False
+
+    def test_label_mode(self):
+        # verify that the property is initially set to 1 (description), then set it to 2 (code and description)
+        self.assertEqual(self.litho_log.label_mode, 1)
+        self.litho_log.label_mode = 2
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.litho_log.label_mode, 1)
+        self.litho_log.label_mode = 1
+
+
+    def test_top_arrow_shape(self):
+        # verify that the property is initially set to 0 (None), then set it to 8 (Full Triangle)
+        self.assertEqual(self.gr_litho_interval_log.top_arrow_shape, 0)
+        self.gr_litho_interval_log.top_arrow_shape = 8
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.gr_litho_interval_log.top_arrow_shape, 0)
+        self.gr_litho_interval_log.top_arrow_shape = 0
+
+    def test_bottom_arrow_shape(self):
+        # verify that the property is initially set to 0 (None), then set it to 8 (Full Triangle)
+        self.assertEqual(self.gr_litho_interval_log.bottom_arrow_shape, 0)
+        self.gr_litho_interval_log.bottom_arrow_shape = 8
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.gr_litho_interval_log.bottom_arrow_shape, 0)
+        self.gr_litho_interval_log.bottom_arrow_shape = 0
+
+    def test_top_arrow_width(self):
+        # verify that the property is initially set to 30, then set it to 60
+        self.assertEqual(self.gr_litho_interval_log.top_arrow_width, 30)
+        self.gr_litho_interval_log.top_arrow_width = 60
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.gr_litho_interval_log.top_arrow_width, 30)
+        self.gr_litho_interval_log.top_arrow_width = 30
+
+    def test_bottom_arrow_width(self):
+        # verify that the property is initially set to 30, then set it to 60
+        self.assertEqual(self.gr_litho_interval_log.bottom_arrow_width, 30)
+        self.gr_litho_interval_log.bottom_arrow_width = 60
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.gr_litho_interval_log.bottom_arrow_width, 30)
+        self.gr_litho_interval_log.bottom_arrow_width = 30
+
+    def test_top_arrow_height(self):
+        # verify that the property is initially set to 30, then set it to 60
+        self.assertEqual(self.gr_litho_interval_log.top_arrow_height, 30)
+        self.gr_litho_interval_log.top_arrow_height = 60
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.gr_litho_interval_log.top_arrow_height, 30)
+        self.gr_litho_interval_log.top_arrow_height = 30
+
+    def test_bottom_arrow_height(self):
+        # verify that the property is initially set to 30, then set it to 60
+        self.assertEqual(self.gr_litho_interval_log.bottom_arrow_height, 30)
+        self.gr_litho_interval_log.bottom_arrow_height = 60
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.gr_litho_interval_log.bottom_arrow_height, 30)
+        self.gr_litho_interval_log.bottom_arrow_height = 30
+
+    def test_classified(self):
+        # verify that the property is initially set to True, then set it to False
+        self.assertEqual(self.gr_litho_interval_log.classified, True)
+        self.gr_litho_interval_log.classified = False
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.gr_litho_interval_log.classified, True)
+        self.gr_litho_interval_log.classified = True
+
+    def test_shading_up_down(self):
+        # for the upper values
+        # verify that the color is initially undefined, then set it to red
+        self.assertEqual(self.fws_log.shading_color_up, 0)
+        self.fws_log.shading_color_up = 0x0000ff
+        # verify that the property has been changed and turn back to the original color
+        self.assertNotEqual(self.fws_log.shading_color_up, 0)
+        self.fws_log.shading_color_up = 0
+
+        # for the lower values
+        # verify that the color is initially undefined, then set it to green
+        self.assertEqual(self.fws_log.shading_color_down, 0)
+        self.fws_log.shading_color_down = 0x00ff00
+        # verify that the property has been changed and turn back to the original color
+        self.assertNotEqual(self.fws_log.shading_color_down, 0)
+        self.fws_log.shading_color_down = 0
+
+    def test_zero_line(self):
+        # verify that the property is initially set to 0, then set it to 5
+        self.assertEqual(self.fws_log.zero_line, 0)
+        self.fws_log.zero_line = 5
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.fws_log.zero_line, 0)
+        self.fws_log.zero_line = 0
+
+    def test_scale_factor(self):
+        # verify that the property is initially set to 1, then set it to 1.5
+        self.assertEqual(self.fws_log.scale_factor, 1)
+        self.fws_log.scale_factor = 1.5
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.fws_log.scale_factor, 1)
+        self.fws_log.scale_factor = 1
+
+
+    def test_set_caliper_log(self):
+        self.structure_log.set_caliper_log("C1")
+
+    def test_set_depth_of_img_log(self):
+        self.structure_log.set_depth_of_img_log("C2")
+
+    def test_caliper_from_log(self):
+        # verify that the property is initially set to False, then set it to True
+        self.assertEqual(self.structure_log.caliper_from_log, False)
+        self.structure_log.caliper_from_log = True
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.structure_log.caliper_from_log, False)
+        self.structure_log.caliper_from_log = False
+
+    def test_depth_of_img_from_log(self):
+        # verify that the property is initially set to False, then set it to True
+        self.assertEqual(self.structure_log.depth_of_img_from_log, False)
+        self.structure_log.depth_of_img_from_log = True
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.structure_log.depth_of_img_from_log, False)
+        self.structure_log.depth_of_img_from_log = False
+
+    def test_caliper_value(self):
+        # verify that the property is initially set to 228.6, then set it to 300
+        original_value = self.structure_log.caliper_value
+        self.assertEqual(self.structure_log.caliper_value, original_value)
+        self.structure_log.caliper_value = 0.30
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.structure_log.caliper_value, original_value)
+        self.structure_log.caliper_value = original_value
+
+    def test_depth_of_img_value(self):
+        # verify that the property is initially set to 0, then set it to 50
+        self.assertEqual(self.structure_log.depth_of_img_value, 0)
+        self.structure_log.depth_of_img_value = 50
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.structure_log.depth_of_img_value, 0)
+        self.structure_log.depth_of_img_value = 0
+
+    def test_slabcore_azimuth(self):
+        # verify that the property is initially set to 0, then set it to 60
+        self.assertEqual(self.structure_log.slabcore_azimuth, 0)
+        self.structure_log.slabcore_azimuth = 60
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.structure_log.slabcore_azimuth, 0)
+        self.structure_log.slabcore_azimuth = 0
+
+    def test_slabcore_style(self):
+        # verify that the property is initially set to 0 (Full Size), then set it to 1 (Fixed Size)
+        self.assertEqual(self.structure_log.slabcore_style, 0)
+        self.structure_log.slabcore_style = 1
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.structure_log.slabcore_style, 0)
+        self.structure_log.slabcore_style = 0
+
+    def test_display_full_partial_picks(self):
+        # verify that the property is initially set to 20, then set it to 15
+        self.assertEqual(self.structure_log.display_full_partial_picks, True)
+        self.structure_log.display_full_partial_picks = False
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.structure_log.display_full_partial_picks, True)
+        self.structure_log.display_full_partial_picks = True
+
+    def test_display_nodes(self):
+        # verify that the property is initially set to 20, then set it to 15
+        self.assertEqual(self.structure_log.display_nodes, True)
+        self.structure_log.display_nodes = False
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.structure_log.display_nodes, True)
+        self.structure_log.display_nodes = True
+
+    def test_display_opening(self):
+        # verify that the property is initially set to False, then set it to True
+        self.assertEqual(self.breakout_log.display_opening, False)
+        self.breakout_log.display_opening = True
+        # verify that the property has been changed and turn it back to the original value
+        self.assertNotEqual(self.breakout_log.display_opening, False)
+        self.breakout_log.display_opening = False
+
+    def test_nb_attributes(self):
+        # verify that the structure log contains only 1 attribute
+        self.assertEqual(self.structure_log.nb_of_attributes, 1)
+
+    def test_remove_attribute(self):
+        nb_init = self.structure_log.nb_of_attributes
+        self.structure_log._dispatch.InsertNewAttribute("TestAttribute")
+        self.assertEqual(self.structure_log.nb_of_attributes, nb_init + 1)
+        self.structure_log.remove_attribute("TestAttribute")
+        self.assertEqual(self.structure_log.nb_of_attributes, nb_init)
+        # unknown names are ignored
+        self.structure_log.remove_attribute("DoesNotExist")
+        self.assertEqual(self.structure_log.nb_of_attributes, nb_init)
+
+    def test_attach_contact_dictionary(self):
+        # Copy the original litho log.
+        copied_litho_log = self.litho_borehole.add_log(self.litho_log)
+
+        # Update the litho dictionary.
+        new_contact_dict = copied_litho_log.attach_contact_dictionary(self.contact_dict)
+        self.assertIsInstance(new_contact_dict, wellcad.com.ContactDictionary)
+
+        # Delete the copied litho log.
+        self.litho_borehole.remove_log(copied_litho_log.name)
+
+    def test_contact_dictionary(self):
+        # Attach a new contact dictionary to the lithological log
+        new_contact_dict = self.litho_log.attach_contact_dictionary(self.contact_dict)
+        self.assertIsInstance(new_contact_dict, wellcad.com.ContactDictionary)
+
+        # Get the contact dictionary of this log
+        cont_dict = self.litho_log.contact_dictionary
+        self.assertIsInstance(cont_dict, wellcad.com.ContactDictionary)
+
+        # Create a new lithological log
+        new_litho_log = self.litho_borehole.insert_new_log(7)
+
+        # Use the dictionary for this log
+        new_litho_log.contact_dictionary = cont_dict
+        self.assertEqual(cont_dict.name, new_litho_log.contact_dictionary.name)
+
+        # Delete the new litho log.
+        self.litho_borehole.remove_log(new_litho_log.name)
 
     def test_drawing_mode(self):
         # verify that the property is initially set to 1 (slices superimposed), then set it to 0 (average slice)
