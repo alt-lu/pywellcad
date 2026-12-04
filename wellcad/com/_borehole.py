@@ -4383,7 +4383,7 @@ class Borehole(DispatchWrapper):
         return Log(self._dispatch.CreateLinkedLog(log))
 
     def fracture_height(self, log=None, prompt_user=None, config=None):
-        """Computes the height for the selected categories of fracture in a structure log
+        """Computes the height for the selected categories of fracture in a structure log.
         Returns a mud log. Each bar corresponds to the height of a fracture (or of an offset if it's a partial fracture). The log's unit can be defined by the user (by default it's in mm).
         Parameters
         ----------
@@ -4395,24 +4395,24 @@ class Borehole(DispatchWrapper):
             If set to ``False`` the processing parameters will be retrieved from the specified
             configuration.  If no configuration has been specified, default values will be used.
             Default is True.
-        config : bool, optional
+        config : str, optional
             Path to a configuration file or a parameter string. The
             configuration file can contain the following options:
             .. code-block:: ini
                 [FractureHeight]
                 ; input : log (structure log), caliper (log or float), depth of image (log or float), caliper unit, output log unit, attribute name and attribute values
                 ; caliper unit : mm, inch
-                ; output unit : mm, inch
+                ; height unit : mm, cm, ft, m, inch
                 ; output : mud log
                 Caliper=100
                 DepthOfImage=0
                 CaliperUnit=mm
-                OutputUnit=mm
+                HeightUnit=mm
                 AttributeName1 = Type
-                AttributeList1 = 2, 3, 4
+                AttributeValues1 = 2, 3, 4
         Returns
         -------
-        Log
+        Log or None
             A mud log of the resulting fracture heights, or None if the process failed.
         """
 
