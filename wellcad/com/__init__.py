@@ -23,3 +23,5 @@ from ._litho_pattern import LithoPattern
 from ._fossil_item import FossilItem
 from ._attribute_dictionary import AttributeDictionary
 from ._attribute_category import AttributeCategory
+from ._classifier_dictionary import ClassifierDictionary
+from ._classifier_item import ClassifierItem

@@ -13,6 +13,7 @@ from ._stacking_pattern_item import StackingPatternItem
 from ._cross_section_box import CrossSectionBox
 from ._litho_dictionary import LithoDictionary
 from ._attribute_dictionary import AttributeDictionary
+from ._classifier_dictionary import ClassifierDictionary
 
 class Log(DispatchWrapper):
     """The Log class represents a depth or time referenced set of data displayed as a column in a borehole document.
@@ -2357,6 +2358,720 @@ class Log(DispatchWrapper):
             the password needed to make changes to the protection level.
         """
         self._dispatch.AllowViewLogHistory(export, password)
+
+    @property
+    def caliper_from_log(self):
+        """BOOL: Specifies whether we extract the caliper values from the caliper log or not (then we use the fixed value)."""
+        return self._dispatch.CaliperFromLog
+
+    @caliper_from_log.setter
+    def caliper_from_log(self, enable):
+        self._dispatch.CaliperFromLog = enable
+
+    @property
+    def depth_of_img_from_log(self):
+        """bool: Whether caliper values are read from the caliper log (True) or the fixed caliper_value is used (False)."""
+        return self._dispatch.DepthOfImgFromLog
+
+    @depth_of_img_from_log.setter
+    def depth_of_img_from_log(self, enable):
+        self._dispatch.DepthOfImgFromLog = enable
+
+    @property
+    def caliper_value(self):
+        """float: The caliper fixed value."""
+        return self._dispatch.CaliperValue
+
+    @caliper_value.setter
+    def caliper_value(self, value):
+        self._dispatch.CaliperValue = value
+
+    @property
+    def depth_of_img_value(self):
+        """float: The depth of image fixed value."""
+        return self._dispatch.DepthOfImgValue
+
+    @depth_of_img_value.setter
+    def depth_of_img_value(self, value):
+        self._dispatch.DepthOfImgValue = value
+
+    @property
+    def slabcore_azimuth(self):
+        """float: The slabcore azimuth of the structure log."""
+        return self._dispatch.SlabCoreAzimuth
+
+    @slabcore_azimuth.setter
+    def slabcore_azimuth(self, value):
+        self._dispatch.SlabCoreAzimuth = value
+
+    @property
+    def slabcore_style(self):
+        """int: The index of the slabcore style.
+        0: Full Size
+        1: Fixed Size
+        """
+        return self._dispatch.SlabCoreStyle
+
+    @slabcore_style.setter
+    def slabcore_style(self, style_index):
+        self._dispatch.SlabCoreStyle = style_index
+
+    @property
+    def display_full_partial_picks(self):
+        """bool: Specifies whether or not the sinusoids are entirely drawn when dealing with partial picks (with a dotted line for parts not included in the offsets of the fracture)."""
+        return self._dispatch.DisplayFullPartialPicks
+
+    @display_full_partial_picks.setter
+    def display_full_partial_picks(self, display):
+        self._dispatch.DisplayFullPartialPicks = display
+
+    @property
+    def display_nodes(self):
+        """bool: Specifies whether the nodes of a structure log are displayed or not."""
+        return self._dispatch.DisplayNodes
+
+    @display_nodes.setter
+    def display_nodes(self, display):
+        self._dispatch.DisplayNodes = display
+
+    @property
+    def display_opening(self):
+        """bool: Specifies for a breakout log using a symbol style whether the opening angles are displayed or not."""
+        return self._dispatch.DisplayOpening
+
+    @display_opening.setter
+    def display_opening(self, display):
+        self._dispatch.DisplayOpening = display
+
+    def set_caliper_log(self, caliper_log):
+        """Sets the well log used as caliper when ``caliper_from_log`` is True.
+
+        Parameters
+        ----------
+        caliper_log : int or str
+            Zero-based index or title of a well log. The call is ignored
+            if the log does not exist or is not a well log.
+        """
+        self._dispatch.SetCaliperLog(caliper_log)
+
+    def set_depth_of_img_log(self, depth_of_img_log):
+        """Sets the well log used as depth of image when ``depth_of_img_from_log`` is True.
+
+        Parameters
+        ----------
+        depth_of_img_log : int or str
+            Zero-based index or title of a well log. The call is ignored
+            if the log does not exist or is not a well log.
+        """
+        self._dispatch.SetDepthOfImgLog(depth_of_img_log)
+
+    def remove_attribute(self, name):
+        """Remove the chosen attribute from a Breakout/Lineation/Structure Log.
+
+        Parameters
+        ----------
+        name : str
+            Name of the attribute to delete.
+        """
+        self._dispatch.RemoveAttribute(name)
+
+    @property
+    def nb_of_attributes(self):
+        """int: The number of attributes associated to the Structure/Breakout/Lineation Log."""
+        return self._dispatch.NbOfAttributes
+    def top_arrow_shape(self):
+        """int: The index of the top arrow shape.
+        0: None
+        1: Flat
+        2: Semi Flat Left
+        3: Semi Flat Right
+        4: Arrow
+        5: Semi Arrow Left
+        6: Semi Arrow Right
+        7: Empty Triangle
+        8: Fill Triangle
+        9: Empty Rounded Triangle
+        10: Fill Rounded Triangle
+        11: Empty Rectangle
+        12: Fill Rectangle
+        13: Empty Circle
+        14: Fill Circle
+        15: Empty Lozenge
+        16: Fill Lozenge
+        """
+        return self._dispatch.TopArrowShape
+
+    @top_arrow_shape.setter
+    def top_arrow_shape(self, shape):
+        self._dispatch.TopArrowShape = shape
+
+    @property
+    def top_arrow_width(self):
+        """int: Top arrow width, between 0 and 1000."""
+        return self._dispatch.TopArrowWidth
+
+    @top_arrow_width.setter
+    def top_arrow_width(self, width):
+        self._dispatch.TopArrowWidth = width
+
+    @property
+    def top_arrow_height(self):
+        """int: Top arrow height, between 0 and 1000."""
+        return self._dispatch.TopArrowHeight
+
+    @top_arrow_height.setter
+    def top_arrow_height(self, height):
+        self._dispatch.TopArrowHeight = height
+
+    @property
+    def bottom_arrow_shape(self):
+        """int: The index of the bottom arrow shape.
+        0: None
+        1: Flat
+        2: Semi Flat Left
+        3: Semi Flat Right
+        4: Arrow
+        5: Semi Arrow Left
+        6: Semi Arrow Right
+        7: Empty Triangle
+        8: Fill Triangle
+        9: Empty Rounded Triangle
+        10: Fill Rounded Triangle
+        11: Empty Rectangle
+        12: Fill Rectangle
+        13: Empty Circle
+        14: Fill Circle
+        15: Empty Lozenge
+        16: Fill Lozenge
+        """
+        return self._dispatch.BottomArrowShape
+
+    @bottom_arrow_shape.setter
+    def bottom_arrow_shape(self, shape):
+        self._dispatch.BottomArrowShape = shape
+
+    @property
+    def bottom_arrow_width(self):
+        """int: Bottom arrow width, between 0 and 1000."""
+        return self._dispatch.BottomArrowWidth
+
+    @bottom_arrow_width.setter
+    def bottom_arrow_width(self, width):
+        self._dispatch.BottomArrowWidth = width
+
+    @property
+    def bottom_arrow_height(self):
+        """int: Bottom arrow height, between 0 and 1000."""
+        return self._dispatch.BottomArrowHeight
+
+    @bottom_arrow_height.setter
+    def bottom_arrow_height(self, height):
+        self._dispatch.BottomArrowHeight = height
+
+    @property
+    def classified(self):
+        """BOOL: Whether or not the log (well, mud or interval) is classified."""
+        return self._dispatch.Classified
+
+    @classified.setter
+    def classified(self, classified):
+        self._dispatch.Classified = classified
+
+    @property
+    def use_associated_color(self):
+        """bool: Specifies whether the beds will be filled with the associated colors instead of the patterns."""
+        return self._dispatch.UseAssociatedColor
+
+    @use_associated_color.setter
+    def use_associated_color(self, enable):
+        self._dispatch.UseAssociatedColor = enable
+
+    @property
+    def hide_symbol_background(self):
+        """bool: Specifies whether or not the symbols' background will be transparent."""
+        return self._dispatch.HideSymbolBackground
+
+    @hide_symbol_background.setter
+    def hide_symbol_background(self, hide):
+        self._dispatch.HideSymbolBackground = hide
+
+    @property
+    def symbol_scale(self):
+        """float: The scale factor for the symbols' size, between 0.0 and 1.0.
+        1.0 corresponds to 100%."""
+        return self._dispatch.SymbolScale
+
+    @symbol_scale.setter
+    def symbol_scale(self, value):
+        self._dispatch.SymbolScale = value
+
+    @property
+    def display_contact(self):
+        """bool: Specifies whether or not the contacts are displayed on the log."""
+        return self._dispatch.DisplayContact
+
+    @display_contact.setter
+    def display_contact(self, display):
+        self._dispatch.DisplayContact = display
+
+    @property
+    def display_text(self):
+        """bool: Specifies whether or not the text will be displayed."""
+        return self._dispatch.DisplayText
+
+    @display_text.setter
+    def display_text(self, display):
+        self._dispatch.DisplayText = display
+
+    @property
+    def label_mode(self):
+        """int: The index of the text displaying mode. Any value outside this range will be replaced by 1.
+        0: Code only
+        1: Description
+        2: Code and description.
+        """
+        return self._dispatch.LabelMode
+
+    @label_mode.setter
+    def label_mode(self, mode):
+        self._dispatch.LabelMode = mode
+    @property
+    def maj_grid_color(self):
+        """int: The color of the major vertical grid lines.
+
+        Colours are specified as a 32 bit integer with an ``xBGR`` structure.
+        Each of the blue (B), green (G) and red (R) components are 8 bit
+        values.
+        """
+        return self._dispatch.MajGridColor
+
+    @maj_grid_color.setter
+    def maj_grid_color(self, color):
+        self._dispatch.MajGridColor = color
+
+    @property
+    def min_grid_color(self):
+        """int: The color of the minor vertical grid lines.
+
+        Colours are specified as a 32 bit integer with an ``xBGR`` structure.
+        Each of the blue (B), green (G) and red (R) components are 8 bit
+        values.
+        """
+        return self._dispatch.MinGridColor
+
+    @min_grid_color.setter
+    def min_grid_color(self, color):
+        self._dispatch.MinGridColor = color
+
+    @property
+    def maj_grid_width(self):
+        """int: The width of the major vertical grid lines (in mm/10)."""
+        return self._dispatch.MajGridWidth
+
+    @maj_grid_width.setter
+    def maj_grid_width(self, width):
+        self._dispatch.MajGridWidth = width
+
+    @property
+    def min_grid_width(self):
+        """int: The width of the minor vertical grid lines (in mm/10)."""
+        return self._dispatch.MinGridWidth
+
+    @min_grid_width.setter
+    def min_grid_width(self, width):
+        self._dispatch.MinGridWidth = width
+
+    @property
+    def maj_grid_style(self):
+        """int: The pen style of the major vertical grid lines.
+
+        Styles are specified as an integer:
+
+        * Solid = 0
+        * Dashed = 1
+        * Dotted = 2
+        * Dash-Dot = 3
+        * Dash-dot-dot = 4
+        """
+        return self._dispatch.MajGridStyle
+
+    @maj_grid_style.setter
+    def maj_grid_style(self, style):
+        self._dispatch.MajGridStyle = style
+
+    @property
+    def min_grid_style(self):
+        """int: The pen style of the minor vertical grid lines.
+
+        Styles are specified as an integer:
+
+        * Solid = 0
+        * Dashed = 1
+        * Dotted = 2
+        * Dash-Dot = 3
+        * Dash-dot-dot = 4
+        """
+        return self._dispatch.MinGridStyle
+
+    @min_grid_style.setter
+    def min_grid_style(self, style):
+        self._dispatch.MinGridStyle = style
+
+    @property
+    def overwrite_depth_grids(self):
+        """bool: Whether the depth grids shall be overwritten or not."""
+        return self._dispatch.OverwriteDepthGrids
+
+    @overwrite_depth_grids.setter
+    def overwrite_depth_grids(self, overwrite):
+        self._dispatch.OverwriteDepthGrids = overwrite
+
+    @property
+    def overflow_type(self):
+        """int: The type of overflow.
+        0: None
+        1: Clamp
+        2: Wrap
+        """
+        return self._dispatch.OverflowType
+
+    @overflow_type.setter
+    def overflow_type(self, type):
+        self._dispatch.OverflowType = type
+
+    @property
+    def decades(self):
+        """int: The number of decades for the logarithmic scale."""
+        return self._dispatch.Decades
+
+    @decades.setter
+    def decades(self, dec):
+        self._dispatch.Decades = dec
+
+
+    @property
+    def shading_type(self):
+        """int: The type of shading.
+        0: Opaque
+        1: Transparent
+        2: Combined
+        3: Horizontal Palette
+        4: Vertical Palette
+        """
+        return self._dispatch.ShadingType
+
+    @shading_type.setter
+    def shading_type(self, type):
+        self._dispatch.ShadingType = type
+
+    @property
+    def symbol_style(self):
+        """int: The index of the symbol style.
+        0: None
+        1: Circle
+        2: Disk
+        3: Square
+        4: Box
+        5: Triangle
+        6: Pyramid
+        7: Lozenge
+        8: Diamond
+        9: Cross
+        10: Star
+        """
+        return self._dispatch.SymbolStyle
+
+    @symbol_style.setter
+    def symbol_style(self, style):
+        self._dispatch.SymbolStyle = style
+
+    @property
+    def symbol_color(self):
+        """int: The color of the symbols.
+
+        Colours are specified as a 32 bit integer with an ``xBGR`` structure.
+        Each of the blue (B), green (G) and red (R) components are 8 bit
+        values.
+        """
+        return self._dispatch.SymbolColor
+
+    @symbol_color.setter
+    def symbol_color(self, color):
+        self._dispatch.SymbolColor = color
+
+    @property
+    def symbol_size(self):
+        """int: The size of the symbol (in mm/10)."""
+        return self._dispatch.SymbolSize
+
+    @symbol_size.setter
+    def symbol_size(self, size):
+        self._dispatch.SymbolSize = size
+
+    @property
+    def attach_depth_to(self):
+        """int: The index indicating if the depth is attached to the top, the middle or the bottom of the bar.
+        1: Attach to top
+        2: Attach to middle
+        3: Attach to bottom
+        """
+        return self._dispatch.AttachDepthTo
+
+    @attach_depth_to.setter
+    def attach_depth_to(self, size):
+        self._dispatch.AttachDepthTo = size
+
+    @property
+    def digits(self):
+        """int: The number of displayed digits."""
+        return self._dispatch.Digits
+
+    @digits.setter
+    def digits(self, nb):
+        self._dispatch.Digits = nb
+
+    def attach_palette(self, palette_name):
+        """Attaches an existing palette to the log.
+
+        Parameters
+        ----------
+        palette_name : str
+            Name of the palette to attach
+        """
+        self._dispatch.AttachPalette(palette_name)
+
+    @property
+    def classifier_dictionary(self):
+        """ClassifierDictionary: The classifier library used by the log (Well/Mud/Interval)."""
+        return ClassifierDictionary(self._dispatch.ClassifierDictionary)
+
+    @classifier_dictionary.setter
+    def classifier_dictionary(self, dictionary):
+        self._dispatch.ClassifierDictionary = dictionary._dispatch
+
+    def attach_classifier_dictionary(self, dictionary_name):
+        """Attaches a new classifier dictionary to the Well/Mud/Interval Log. It raises an error if the file can't be read.
+
+        Parameters
+        ----------
+        dictionary : str
+            path and name of the file to attach
+
+        Returns
+        -------
+        ClassifierDictionary
+            The ClassifierDictionary object
+        """
+        return ClassifierDictionary(self._dispatch.AttachClassifierDictionary(dictionary_name))
+
+    @property
+    def retrogradation_color(self):
+        """int: The color of the retrogradation patterns.
+
+        Colours are specified as a 32 bit integer with an ``xBGR`` structure.
+        Each of the blue (B), green (G) and red (R) components are 8 bit
+        values.
+        """
+        return self._dispatch.RetrogradationColor
+
+    @retrogradation_color.setter
+    def retrogradation_color(self, color):
+        self._dispatch.RetrogradationColor = color
+
+    @property
+    def progradation_color(self):
+        """int: The color of the progradation patterns.
+
+        Colours are specified as a 32 bit integer with an ``xBGR`` structure.
+        Each of the blue (B), green (G) and red (R) components are 8 bit
+        values.
+        """
+        return self._dispatch.ProgradationColor
+
+    @progradation_color.setter
+    def progradation_color(self, color):
+        self._dispatch.ProgradationColor = color
+
+    @property
+    def aggradation_color(self):
+        """int: The color of the aggradation patterns.
+
+        Colours are specified as a 32 bit integer with an ``xBGR`` structure.
+        Each of the blue (B), green (G) and red (R) components are 8 bit
+        values.
+        """
+        return self._dispatch.AggradationColor
+
+    @aggradation_color.setter
+    def aggradation_color(self, color):
+        self._dispatch.AggradationColor = color
+
+    @property
+    def shading_style(self):
+        """int: The index of the shading style.
+        0: None
+        1: Solid
+        2: Horizontal Hatch
+        3: Vertical Hatch
+        4: Downward Diagonal Hatch
+        5: Upward Diagonal Hatch
+        6: Cross Hatch
+        7: Diagonal Cross Hatch
+        """
+        return self._dispatch.ShadingStyle
+
+    @shading_style.setter
+    def shading_style(self, style):
+        self._dispatch.ShadingStyle = style
+
+    @property
+    def shading_color(self):
+        """int: The color of the shading.
+
+        Colours are specified as a 32 bit integer with an ``xBGR`` structure.
+        Each of the blue (B), green (G) and red (R) components are 8 bit
+        values.
+        """
+        return self._dispatch.ShadingColor
+
+    @shading_color.setter
+    def shading_color(self, color):
+        self._dispatch.ShadingColor = color
+
+    @property
+    def opacity(self):
+        """int: The opacity of the shading, between 0 (transparent) and 100 (opaque)."""
+        return self._dispatch.Opacity
+
+    @opacity.setter
+    def opacity(self, value):
+        self._dispatch.Opacity = value
+
+
+    def set_left_right_border(self, left_border, right_border):
+        """Selects the left and right borders of the zone where the shading will be painted.
+
+        Parameters
+        ----------
+        left_border : str or float
+            Can be a constant value, the name of a log or the left border of the shading log (if the log's right border has not already been selected.
+
+        right_border : str or float
+            Can be a constant value, the name of a log or the right border of the shading log (if the log's left border has not already been selected).
+
+        Returns
+        -------
+        bool
+            Whether the operation was a sucess.
+        """
+        return self._dispatch.SetLeftRightBorder(left_border, right_border)
+
+    @property
+    def left_border(self):
+        """str: The name of the left border. It can be the name of a log, the left border of the shading log or a string containing a number."""
+        return self._dispatch.LeftBorder
+
+    @property
+    def right_border(self):
+        """str: The name of the right border. It can be the name of a log, the right border of the shading log or a string containing a number."""
+        return self._dispatch.RightBorder
+
+    @property
+    def shading_color_up(self):
+        """int: The color of the shading used for the upper amplitudes.
+
+        Colours are specified as a 32 bit integer with an ``xBGR`` structure.
+        Each of the blue (B), green (G) and red (R) components are 8 bit
+        values.
+        """
+        return self._dispatch.ShadingColorUp
+
+    @shading_color_up.setter
+    def shading_color_up(self, color):
+        self._dispatch.ShadingColorUp = color
+
+    @property
+    def shading_color_down(self):
+        """int: The color of the shading used for the lower amplitudes.
+
+        Colours are specified as a 32 bit integer with an ``xBGR`` structure.
+        Each of the blue (B), green (G) and red (R) components are 8 bit
+        values.
+        """
+        return self._dispatch.ShadingColorDown
+
+    @shading_color_down.setter
+    def shading_color_down(self, color):
+        self._dispatch.ShadingColorDown = color
+
+    @property
+    def zero_line(self):
+        """float: The amplitude corresponding to the zero line."""
+        return self._dispatch.ZeroLine
+
+    @zero_line.setter
+    def zero_line(self, value):
+        self._dispatch.ZeroLine = value
+
+    @property
+    def scale_factor(self):
+        """float: The scale factor of the amplitude."""
+        return self._dispatch.ScaleFactor
+
+    @scale_factor.setter
+    def scale_factor(self, value):
+        self._dispatch.ScaleFactor = value
+
+    @property
+    def cardinal_points_color(self):
+        """int: The color of the cardinal points.
+
+        Colours are specified as a 32 bit integer with an ``xBGR`` structure.
+        Each of the blue (B), green (G) and red (R) components are 8 bit
+        values.
+        """
+        return self._dispatch.CardinalPointsColor
+
+    @cardinal_points_color.setter
+    def cardinal_points_color(self, color):
+        self._dispatch.CardinalPointsColor = color
+
+    @property
+    def left_shading_color(self):
+        """int: The color of the left shading.
+
+        Colours are specified as a 32 bit integer with an ``xBGR`` structure.
+        Each of the blue (B), green (G) and red (R) components are 8 bit
+        values.
+        """
+        return self._dispatch.LeftShadingColor
+
+    @left_shading_color.setter
+    def left_shading_color(self, color):
+        self._dispatch.LeftShadingColor = color
+
+    @property
+    def right_shading_color(self):
+        """int: The color of the right shading.
+
+        Colours are specified as a 32 bit integer with an ``xBGR`` structure.
+        Each of the blue (B), green (G) and red (R) components are 8 bit
+        values.
+        """
+        return self._dispatch.RightShadingColor
+
+    @right_shading_color.setter
+    def right_shading_color(self, color):
+        self._dispatch.RightShadingColor = color
+
+    @property
+    def curves_count(self):
+        """int: The index multiplier of the displayed traces."""
+        return self._dispatch.CurvesCount
+
+    @curves_count.setter
+    def curves_count(self, count):
+        self._dispatch.CurvesCount = count
 
     def get_attribute_dictionary(self, name):
         """The dictionary of the attribute.
