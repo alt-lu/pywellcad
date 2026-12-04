@@ -371,8 +371,17 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         corrected_log = self.classic_borehole.drift_correction("Sonic", "Sonic - E1", False, config)
 
         # Verify that a new log has been added to the borehole document
-        self.assertIsInstance(corrected_log, wellcad.com.Log)
-        self.assertGreater(self.classic_borehole.nb_of_logs, nb_of_logs)
+        self.assertIsNotNone(corrected_log)
+        self.addCleanup(self.classic_borehole.remove_log, corrected_log.name)
+        self.assertEqual(self.classic_borehole.nb_of_logs, nb_of_logs + 1)
+        self.assertEqual(corrected_log.name, "Sonic - Drift Corrected")
+
+    def test_drift_correction_invalid_stations(self):
+        # 5 values: not a multiple of 3
+        nb_of_logs = self.classic_borehole.nb_of_logs
+        result = self.classic_borehole.drift_correction("Sonic", "Sonic - E1", False, "Stations=10, 125, 136, 12, 134")
+        self.assertIsNone(result)
+        self.assertEqual(self.classic_borehole.nb_of_logs, nb_of_logs)
 
 if __name__ == '__main__':
     unittest.main()
