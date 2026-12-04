@@ -11,7 +11,7 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
     def setUpClass(cls):
         cls.app = wellcad.com.Application()
         cls.fixture_path = pathlib.Path(__file__).parent / "fixtures"
-        with open(cls.fixture_path / "database" / "load_header.sql.tmpl") as template_file, open(cls.fixture_path / "database" / "load_header.sql", "w") as script_file:
+        with open(cls.fixture_path / "database" / "database_open.sql.tmpl") as template_file, open(cls.fixture_path / "database" / "database_open.sql", "w") as script_file:
             template = template_file.read()
             script = re.sub(r"\{\{\s*fixtures_path\s*\}\}", str(cls.fixture_path).replace("\\", r"\\\\"), template)
             script_file.write(script)
@@ -21,7 +21,8 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         cls.elog_borehole = cls.app.open_borehole(str(cls.fixture_path / "borehole/ElogCorrection.wcl"))
         cls.classic_borehole = cls.app.open_borehole(str(cls.sample_path / "Classic Sample.wcl"))
         cls.survey_borehole = cls.app.open_borehole(str(cls.sample_path / "Borehole Survey (Deviation Module).wcl"))
-
+        cls.rock_mechanics = cls.app.open_borehole(str(cls.fixture_path / "Rock Mechanics.WCL"))
+        cls.rock_stress = cls.app.open_borehole(str(cls.fixture_path / "Rock Stress.wcl"))
         cls.app.show_window()
 
 
@@ -40,6 +41,7 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertIsInstance(self.borehole.version_major, int)
         self.assertIsInstance(self.borehole.version_minor, int)
         self.assertIsInstance(self.borehole.version_build, int)
+        self.assertIsInstance(self.borehole.version_patch, int)
 
     def test_extents(self):
         self.assertIsInstance(self.borehole.bottom_depth, float)
@@ -78,12 +80,24 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
     def test_read_database(self):
         script = str(self.fixture_path / "database/load_header.sql")
         success = self.borehole.read_database(script)
-        self.assertEqual(success, True)
+        self.assertTrue(success)
 
     def test_write_database(self):
         script = str(self.fixture_path / "database/store_header.sql")
         success = self.borehole.write_database(script)
-        self.assertEqual(success, True)
+        self.assertTrue(success)
+    
+    def test_read_database_lf_endings(self):
+        # The script below has <LF> instead of <CR><LF> line endings.
+        script = str(self.fixture_path / "database/lf_line_endings.sql")
+        success = self.borehole.read_database(script)
+        self.assertTrue(success)
+    
+    def test_read_database_fail(self):
+        # The script below *should* fail, but does not.
+        script = str(self.fixture_path / "database/failing.sql")
+        success = self.borehole.read_database(script)
+        self.assertFalse(success)
 
     def test_set_visible_depth_range(self):
         self.borehole.set_visible_depth_range(10, 20)
@@ -347,6 +361,447 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         self.assertIsInstance(incorrect_log_length, wellcad.com.Log)
         # Since the attribute name and values are incorrect, the process will use all structures.
         self.assertEqual(incorrect_log_length.nb_of_data, structure_log_copy.nb_of_data)
+        
+    def test_create_linked_log(self):
+        # Get an original log, then create two linked logs from them.
+        original_log = self.borehole.get_log("Litho")
+        linked_log = self.borehole.create_linked_log("Litho")
+        linked_linked_log = self.borehole.create_linked_log(linked_log.name)
+        self.assertIsInstance(linked_log, wellcad.com.Log)
+        self.assertIsInstance(linked_linked_log, wellcad.com.Log)
+
+        # Make sure the litho code of one of the beds matches across all.
+        original_litho_code = original_log.get_litho_bed(3).litho_code
+        self.assertEqual(linked_log.get_litho_bed(3).litho_code, original_litho_code)
+        self.assertEqual(linked_linked_log.get_litho_bed(3).litho_code, original_litho_code)
+
+        # Modify the litho code and make sure it changes across all.
+        original_log.get_litho_bed(3).litho_code = "Foo"
+        self.assertEqual(linked_log.get_litho_bed(3).litho_code, "Foo")
+        self.assertEqual(linked_linked_log.get_litho_bed(3).litho_code, "Foo")
+
+        # Delete the intermediate linked log and test to see if the link still exists.
+        self.borehole.remove_log(linked_log.name)
+        linked_linked_log.get_litho_bed(3).litho_code = "Bar"
+        self.assertEqual(original_log.get_litho_bed(3).litho_code, "Bar")
+
+        # Delete the original log.
+        self.borehole.remove_log("Litho")
+        self.assertEqual(linked_linked_log.get_litho_bed(3).litho_code, "Bar")
+
+        # Reset the log and hope we haven't broken other tests from our manipulations
+        linked_linked_log.get_litho_bed(3).litho_code = original_litho_code
+        linked_linked_log.name = "Litho"
+
+    def test_UCS(self):
+        p = "PSlowness=DTCO, PSlownessUnit=us/ft"
+        e = "DynamicYoungModulus=E_DYN, DynamicYoungModulusUnit=Mpsi"
+        phi = "Porosity=0.3"
+        rho = "Density=RHOB, DensityUnit=g/cc"
+        inputs = {
+            0: "Constant=10000, ConstantUnit=psi",  # constant
+            1: p, 2: e, 3: p, 4: e, 5: p,  # McNally, Bradford, Militzer, Plumb, Golubev
+            6: p, 7: e, 8: p,  # Chang (1) shales, Horsud, Nygaard-Hareland shales
+            9: phi, 10: phi,  # Edimann, Vernik
+            11: p, 12: p, 13: e, 14: p, 15: p,
+            # Freyburg, Chang (2) shales, Chang (1)/(2) sandstones, Nygaard-Hareland sandstones
+            16: f"{p}, {rho}", 17: p,  # Chang (3) sandstones, Lal
+            18: f"{p}, {rho}", 19: p,  # Moos, Horsud (2)
+        }
+
+        # Try compute the UCS with every method and verify the output
+        for method, params in inputs.items():
+            with self.subTest(method=method):
+                output_log = self.rock_mechanics.UCS(f"Method={method}, OutputUnit=psi, {params}")
+                self.assertIsNotNone(output_log)
+                self.assertIsInstance(output_log, wellcad.com.Log)
+                self.rock_mechanics.remove_log(output_log.name)
+                
+    def test_biot(self):
+        configs = [
+            "Method=0, ConstantOrLog=0.2",                                                                  # constant
+            "Method=1, SSlowness=DTSM, SSlownessUnit=us/ft, Porosity=0.3, FluidDensity=1, FluidDensityUnit=g/cc, "
+            "MatrixSSlowness=2000, MatrixSSlownessUnit=m/s, MatrixDensity=2.7, MatrixDensityUnit=g/cc",     # Zimmerman
+            "Method=3, Porosity=0.3",                                                                       # Jizba
+            "Method=4, Porosity=0.3",                                                                       # Krief
+            "Method=5, Porosity=0.3",                                                                       # Lee
+        ]
+        for config in configs:
+            with self.subTest(config=config):
+                output_log = self.rock_mechanics.biot(config)
+                self.assertIsNotNone(output_log)
+                self.assertIsInstance(output_log, wellcad.com.Log)
+                self.rock_mechanics.remove_log(output_log.name)
+                
+    def test_bulk_modulus(self):
+        # Try to compute the bulk modulus using the constant method
+        config = "Method=0, OutputUnit=GPa, ConstantOrLog=0.2, ConstantUnit=GPa"
+        output_log = self.rock_mechanics.bulk_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the bulk modulus using the Khair method
+        config = "Method=1, OutputUnit=GPa, Porosity=0.2"
+        output_log = self.rock_mechanics.bulk_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the bulk modulus using the Abbas method
+        config = "Method=2, OutputUnit=GPa, Porosity=0.2"
+        output_log = self.rock_mechanics.bulk_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the bulk modulus using the elastic method
+        config = "Method=3, OutputUnit=GPa, YoungModulus=9000, YoungModulusUnit=MPa, PoissonRatio=0.25"
+        output_log = self.rock_mechanics.bulk_modulus(config)
+        self.assertIsNotNone(output_log)
+        self.assertAlmostEqual(output_log.get_data(0), 6.0, places=3)
+        self.rock_mechanics.remove_log(output_log.name)
+
+    def test_comp_wave_velocity(self):
+        # Try to compute the compressional wave velocity using the constant method
+        config = "Method=0, OutputUnit=m/s, ConstantOrLog=1700, ConstantUnit=m/s"
+        output_log = self.rock_mechanics.comp_wave_velocity(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the compressional wave velocity using the Christensen and Stanley method
+        config = "Method=1, OutputUnit=m/s, Density=RHOB, DensityUnit=g/cc"
+        output_log = self.rock_mechanics.comp_wave_velocity(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the compressional wave velocity using the Lindseth method
+        config = "Method=2, OutputUnit=m/s, Density=RHOB, DensityUnit=g/cc"
+        output_log = self.rock_mechanics.comp_wave_velocity(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the compressional wave velocity using the Christensen method
+        config = "Method=3, OutputUnit=m/s, Density=RHOB, DensityUnit=g/cc"
+        output_log = self.rock_mechanics.comp_wave_velocity(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the compressional wave velocity using the Yasar and Erdogan method
+        config = "Method=4, OutputUnit=m/s, Density=RHOB, DensityUnit=g/cc"
+        output_log = self.rock_mechanics.comp_wave_velocity(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+    def test_friction_angle(self):
+        # constant method: note the key is ConstantOrLog for this process
+        output_log = self.rock_mechanics.friction_angle("Method=0, ConstantOrLog=20")
+        self.assertIsNotNone(output_log)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.assertAlmostEqual(output_log.get_data(0), 20.0, places=3)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        configs = [
+            "Method=1, Porosity=0.3",                         # Weingarten and Perkins
+            "Method=2, Porosity=0.3",                         # Ameen
+            "Method=3, PSlowness=DTCO, PSlownessUnit=us/ft",  # Lal
+        ]
+        for config in configs:
+            with self.subTest(config=config):
+                output_log = self.rock_mechanics.friction_angle(config)
+                self.assertIsNotNone(output_log)
+                self.assertIsInstance(output_log, wellcad.com.Log)
+                self.rock_mechanics.remove_log(output_log.name)
+                
+    def test_dynamic_poisson_ratio(self):
+        # Try to compute the dynamic poisson ratio using the constant method
+        config = "Method=0, Constant = 0.5"
+        output_log = self.rock_mechanics.dynamic_poisson_ratio(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the dynamic poisson ratio using the classic slowness method
+        config = "Method=1, PSlowness=DTCO, PSlownessUnit=us/ft, SSlowness=DTSM, SSlownessUnit=us/ft"
+        output_log = self.rock_mechanics.dynamic_poisson_ratio(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the dynamic poisson ratio using the Abbas method
+        config = "Method=2, PSlowness=DTCO, PSlownessUnit=us/ft"
+        output_log = self.rock_mechanics.dynamic_poisson_ratio(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the dynamic poisson ratio using the Khandelwal method
+        config = "Method=3, PSlowness=DTCO, PSlownessUnit=us/ft"
+        output_log = self.rock_mechanics.dynamic_poisson_ratio(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the dynamic poisson ratio using the Edimann method
+        config = "Method=4, Porosity=0.3"
+        output_log = self.rock_mechanics.dynamic_poisson_ratio(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the dynamic poisson ratio using the Yale and Jamieson method
+        config = "Method=5, Porosity=0.3"
+        output_log = self.rock_mechanics.dynamic_poisson_ratio(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+    def test_shear_modulus(self):
+        # Try to compute the shear modulus using the constant method
+        config = "Method=0, OutputUnit=GPa, Constant=5, ConstantUnit=GPa"
+        output_log = self.rock_mechanics.shear_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the shear modulus using the Khair method
+        config = "Method=1, OutputUnit=GPa, Porosity=0.3"
+        output_log = self.rock_mechanics.shear_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the shear modulus using the Horsud method
+        config = "Method=2, OutputUnit=GPa, PSlowness=DTCO, PSlownessUnit=us/ft"
+        output_log = self.rock_mechanics.shear_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the shear modulus using the elastic method
+        config = "Method=3, OutputUnit=GPa, YoungModulus=E_DYN, YoungModulusUnit=psi, PoissonRatio=0.3"
+        output_log = self.rock_mechanics.shear_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+    def test_shear_wave_velocity(self):
+        # Try to compute the shear wave velocity using the constant method
+        config = "Method=0, OutputUnit=m/s, Constant=2000, ConstantUnit=m/s"
+        output_log = self.rock_mechanics.shear_wave_velocity_ex(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the shear wave velocity using the Greenberg and Castagna method (for sandstones)
+        config = "Method=1, OutputUnit=m/s, PSlowness=DTCO, PSlownessUnit=us/ft"
+        output_log = self.rock_mechanics.shear_wave_velocity_ex(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the shear wave velocity using the Brocher method
+        config = "Method=2, OutputUnit=m/s, PSlowness=DTCO, PSlownessUnit=us/ft"
+        output_log = self.rock_mechanics.shear_wave_velocity_ex(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the shear wave velocity using the Greenberg and Castagna method (for shales)
+        config = "Method=3, OutputUnit=m/s, PSlowness=DTCO, PSlownessUnit=us/ft"
+        output_log = self.rock_mechanics.shear_wave_velocity_ex(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+    def test_tensile_strength(self):
+        # Try to compute the tensile strength using the constant method
+        config = "Method=0, OutputUnit=psi, Constant=100, ConstantUnit=psi"
+        output_log = self.rock_mechanics.tensile_strength(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the tensile strength using the Khandelwal method
+        config = "Method=1, OutputUnit=psi, PSlowness=DTCO, PSlownessUnit=us/ft"
+        output_log = self.rock_mechanics.tensile_strength(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the tensile strength using the Singh method
+        config = "Method=2, OutputUnit=psi, PSlowness=DTCO, PSlownessUnit=us/ft"
+        output_log = self.rock_mechanics.tensile_strength(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the tensile strength using the Li method
+        config = "Method=3, OutputUnit=psi, PSlowness=DTCO, PSlownessUnit=us/ft"
+        output_log = self.rock_mechanics.tensile_strength(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the tensile strength using the Zheng method
+        config = "Method=4, OutputUnit=psi, PSlowness=DTCO, PSlownessUnit=us/ft"
+        output_log = self.rock_mechanics.tensile_strength(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+    def test_static_young_modulus(self):
+        # Try to compute the static Young modulus using the constant method
+        config = "Method=0, OutputUnit=Mpsi, Constant=10, ConstantUnit=Mpsi"
+        output_log = self.rock_mechanics.static_young_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the static Young modulus using the Lacy method (for sandstones)
+        config = "Method=1, OutputUnit=Mpsi, DynamicYoungModulus=E_DYN, DynamicYoungModulusUnit=Mpsi"
+        output_log = self.rock_mechanics.static_young_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the static Young modulus using the Lacy method (for sandstones)
+        config = "Method=2, OutputUnit=Mpsi, DynamicYoungModulus=E_DYN, DynamicYoungModulusUnit=Mpsi"
+        output_log = self.rock_mechanics.static_young_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the static Young modulus using the Ranjbar and Karami method (for carbonates)
+        config = "Method=3, OutputUnit=Mpsi, DynamicYoungModulus=E_DYN, DynamicYoungModulusUnit=Mpsi"
+        output_log = self.rock_mechanics.static_young_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the static Young modulus using the Christaras method (for all rocks)
+        config = "Method=4, OutputUnit=Mpsi, DynamicYoungModulus=E_DYN, DynamicYoungModulusUnit=Mpsi"
+        output_log = self.rock_mechanics.static_young_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+    def test_dynamic_young_modulus(self):
+        # Try to compute the dynamic Young modulus using the constant method
+        config = "Method=0, OutputUnit=Mpsi, Constant=10, ConstantUnit=Mpsi"
+        output_log = self.rock_mechanics.dynamic_young_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the dynamic Young modulus using the slowness and density (Raw inputs) method
+        config = "Method=1, OutputUnit=Mpsi, PSlowness=DTCO, PSlownessUnit=us/ft, SSlowness=DTSM, SSlownessUnit=us/ft, Density=RHOB, DensityUnit=g/cc"
+        output_log = self.rock_mechanics.dynamic_young_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the dynamic Young modulus using the shear modulus and Poisson ratio method
+        config = "Method=2, OutputUnit=Mpsi, ShearModulus=5, ShearModulusUnit=GPa, PoissonRatio=0.3"
+        output_log = self.rock_mechanics.dynamic_young_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the dynamic Young modulus using the Horsud method
+        config = "Method=3, OutputUnit=Mpsi, PSlowness=DTCO, PSlownessUnit=us/ft"
+        output_log = self.rock_mechanics.dynamic_young_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the dynamic Young modulus using the Sabatakakis method (for limestones)
+        config = "Method=4, OutputUnit=Mpsi, UCS=UCS, UCSUnit=psi"
+        output_log = self.rock_mechanics.dynamic_young_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the dynamic Young modulus using the Sabatakakis method (for sandstones)
+        config = "Method=5, OutputUnit=Mpsi, UCS=UCS, UCSUnit=psi"
+        output_log = self.rock_mechanics.dynamic_young_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+
+        # Try to compute the dynamic Young modulus using the Edimann method (for sandstones)
+        config = "Method=6, OutputUnit=Mpsi, Porosity=0.3"
+        output_log = self.rock_mechanics.dynamic_young_modulus(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_mechanics.remove_log(output_log.name)
+        
+    def test_density(self):
+        # Try to compute the density using the constant method
+        config = "Method=0, OutputUnit=g/cc, Constant=2.5, ConstantUnit=g/cc"
+        output_log = self.rock_stress.density(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_stress.remove_log(output_log.name)
+
+        # Try to compute the density using the Gardner method
+        config = "Method=1, OutputUnit=g/cc, PSlowness=DTCO, PSlownessUnit=us/ft, VelocityFactor=0.23, VelocityExponent=0.25"
+        output_log = self.rock_stress.density(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_stress.remove_log(output_log.name)
+
+        # Try to compute the density using the extrapolation method
+        config = "Method=2, OutputUnit=g/cc, ExtrapolationMethod=Polynomial, DensityAtTop=2.0, BackwardDepth=1000"
+        output_log = self.rock_stress.density(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_stress.remove_log(output_log.name)
+
+    def test_hydrostatic_pressure(self):
+        # Try to compute the hydrostatic pressure using the constant method
+        config = "Method=0, OutputUnit=psi, Constant=5000, ConstantUnit=psi"
+        output_log = self.rock_stress.hydrostatic_pressure(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_stress.remove_log(output_log.name)
+
+        # Try to compute the hydrostatic pressure using the fluid method
+        config = "Method=1, OutputUnit=psi, Density=1.1, DensityUnit=g/cc"
+        output_log = self.rock_stress.hydrostatic_pressure(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.assertGreater(output_log.get_data_at_depth(output_log.top_depth + 1), output_log.get_data_at_depth(output_log.top_depth))
+        self.rock_stress.remove_log(output_log.name)
+
+    def test_pore_pressure(self):
+        # Try to compute the pore pressure using the constant method
+        config = "Method=0, OutputUnit=psi, Constant=5000, ConstantUnit=psi"
+        output_log = self.rock_stress.pore_pressure(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_stress.remove_log(output_log.name)
+
+        # Try to compute the pore pressure using the Eaton sonic method
+        config = "Method=1, OutputUnit=psi, PSlowness=DTCO, PSlownessUnit=us/ft, OverburdenPressure=OverburdenPressure, OverburdenPressureUnit=psi, HydrostaticPressure=HydroStaticPressure, HydrostaticPressureUnit=psi, NCTSonic=NCT_S, NCTSonicUnit = us/ft, ExponentSonic=1.2, ClayIndicator=Clay, Interpolate=True"
+        output_log = self.rock_stress.pore_pressure(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_stress.remove_log(output_log.name)
+
+        # Try to compute the pore pressure using the Eaton resistivity method
+        config = "Method=2, OutputUnit=psi, Resistivity=100, ResistivityUnit=ohm.m, OverburdenPressure=OverburdenPressure, OverburdenPressureUnit=psi, HydrostaticPressure=HydroStaticPressure, HydrostaticPressureUnit=psi, NCTResistivity=100, NCTResistivityUnit=ohm.m, ExponentResistivity=1.5, ClayIndicator=Clay, Interpolate=True"
+        output_log = self.rock_stress.pore_pressure(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_stress.remove_log(output_log.name)
+        
+    def test_overbuden_pressure(self):
+        # Try to compute the overburden pressure using the constant method
+        config = "Method=0, OutputUnit=MPa, Constant=100, ConstantUnit=MPa"
+        output_log = self.rock_stress.overburden_pressure(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_stress.remove_log(output_log.name)
+
+        # Try to compute the overburden pressure using the density method
+        config = "Method=1, OutputUnit=MPa, Density=DENS_EST, DensityUnit=g/cc"
+        output_log = self.rock_stress.overburden_pressure(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_stress.remove_log(output_log.name)
+        
+    def test_dip_trend(self):
+        config = "Sensitivity=7, MinDipChange=5, MaxDepthGap=0, MinSize=4"
+        stack_log = self.survey_borehole.dip_trend("BH Azimuth & Tilt", False, config)
+
+        # verify that the stacking pattern log has been created
+        self.assertIsInstance(stack_log, wellcad.com.Log)
+      
+    def test_min_horz_stress(self):
+        # Try to compute the minimum horizontal stress using the constant method
+        config = "Method=0, OutputUnit=psi, Constant=5000, ConstantUnit=psi"
+        output_log = self.rock_stress.min_horz_stress(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.assertEqual(output_log.get_data(0), 5000)
+        self.rock_stress.remove_log(output_log.name)
+
+        # Try to compute the minimum horizontal stress using the poro-elastic method
+        config = "Method=1, OutputUnit=psi, VerticalPressure=OverburdenPressure, VerticalPressureUnit=psi, PorePressure=PP, PorePressureUnit=psi, YoungModulus=E_DYN, YoungModulusUnit=psi, PoissonRatio=POISSON_DYN, BiotCoefficient=Biot, StrainMax=0.00015, StrainMin=0.00005"
+        output_log = self.rock_stress.min_horz_stress(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_stress.remove_log(output_log.name)
+        
+    def test_max_horz_stress(self):
+        # Try to compute the maximum horizontal stress using the constant method
+        config = "Method=0, OutputUnit=psi, Constant=5000, ConstantUnit=psi"
+        output_log = self.rock_stress.max_horz_stress(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.assertEqual(output_log.get_data(0), 5000)
+        self.rock_stress.remove_log(output_log.name)
+
+        # Try to compute the maximum horizontal stress using the poro-elastic method
+        config = "Method=1, OutputUnit=psi, VerticalPressure=OverburdenPressure, VerticalPressureUnit=psi, PorePressure=PP, PorePressureUnit=psi, YoungModulus=E_DYN, YoungModulusUnit=psi, PoissonRatio=POISSON_DYN, BiotCoefficient=Biot, StrainMax=0.0007, StrainMin=0.00006"
+        output_log = self.rock_stress.max_horz_stress(config)
+        self.assertIsInstance(output_log, wellcad.com.Log)
+        self.rock_stress.remove_log(output_log.name)
+
 
 if __name__ == '__main__':
     unittest.main()
