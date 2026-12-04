@@ -332,6 +332,36 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         self.classic_borehole.delete_metadata("COMPANY")
         self.assertEqual(self.classic_borehole.get_metadata("COMPANY"), "")
 
+    def test_fracture_length(self):
+        # Select a structure log
+        structure_log = self.survey_borehole.get_log("BH Azimuth & Tilt")
+
+        # Create a copy of this structure log, select one attribute name and one attribute value
+        structure_log_copy = self.survey_borehole.add_log(structure_log)
+        self.addCleanup(self.survey_borehole.remove_log, structure_log_copy.name)
+        attribute_name = structure_log_copy.get_attribute_name(0)
+        structure = structure_log_copy.structure(3)
+        attribute_value = structure.get_attribute_value(attribute_name)
+
+        # Change the selected fracture into a partial fracture
+        structure.visible_azimuth_ranges = "70.00-250.00"
+
+        # Create configuration and test the function
+        config_correct = "AttributeName1=" + attribute_name + ", AttributeValues1=" + attribute_value
+        correct_log_length = self.survey_borehole.fracture_length(structure_log_copy.name, False, config_correct)
+        self.assertIsInstance(correct_log_length, wellcad.com.Log)
+        # Verify that we have a length ratio < 100% for the structure n°3
+        self.assertGreater(1, correct_log_length.get_data(3))
+
+        # Create incorrect configuration with an invalid attribute name and value
+        attribute_name_invalid = "DoesNotExist"
+        attribute_value_invalid = "DoesNotExist"
+        config_incorrect = "AttributeName1=" + attribute_name_invalid + ", AttributeValues1=" + attribute_value_invalid
+        incorrect_log_length = self.survey_borehole.fracture_length(structure_log_copy.name, False, config_incorrect)
+        self.assertIsInstance(incorrect_log_length, wellcad.com.Log)
+        # Since the attribute name and values are incorrect, the process will use all structures.
+        self.assertEqual(incorrect_log_length.nb_of_data, structure_log_copy.nb_of_data)
+        
     def test_create_linked_log(self):
         # Get an original log, then create two linked logs from them.
         original_log = self.borehole.get_log("Litho")
