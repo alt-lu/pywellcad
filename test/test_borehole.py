@@ -393,6 +393,33 @@ class TestBorehole(unittest.TestCase, ExtraAsserts, SamplePath):
         linked_linked_log.get_litho_bed(3).litho_code = original_litho_code
         linked_linked_log.name = "Litho"
 
+    def test_fracture_height(self):
+        # Select a structure log
+        nb_of_logs = self.survey_borehole.nb_of_logs
+        structure_log = self.survey_borehole.get_log("BH Azimuth & Tilt")
+        attribute_name = structure_log.get_attribute_name(0)
+        structure = structure_log.structure(3)
+        attribute_value = structure.get_attribute_value(attribute_name)
+        caliper = 110
+        depth_of_img = 0
+
+        # Create configuration and test the function
+        config = ("Caliper=" + str(caliper) + ", DepthOfImage=" + str(depth_of_img) + ", CaliperUnit=mm, HeightUnit=mm, AttributeName1=" + attribute_name + ", AttributeValues1=" + attribute_value)
+        log_height = self.survey_borehole.fracture_height(str(structure_log._dispatch), False, config)
+        self.assertIsInstance(log_height, wellcad.com.Log)
+
+        self.assertIsNotNone(log_height)
+        self.addCleanup(self.survey_borehole.remove_log, log_height.name)
+        self.assertIsInstance(log_height, wellcad.com.Log)
+        self.assertEqual(self.survey_borehole.nb_of_logs, nb_of_logs + 1)
+        self.assertGreater(log_height.nb_of_data, 0)
+
+    def test_fracture_height_unknown_attribute(self):
+        config = "AttributeName1=DoesNotExist"
+        log_height = self.survey_borehole.fracture_height("BH Azimuth & Tilt", False, config)
+        if log_height is not None:
+            self.addCleanup(self.survey_borehole.remove_log, log_height.name)
+            self.assertEqual(log_height.nb_of_data, self.survey_borehole.get_log("BH Azimuth & Tilt").nb_of_data)
     def test_snap_grid(self):
         # Verify that the property is initially set to False, then set it to True
         self.assertEqual(self.borehole.snap_grid, False)
